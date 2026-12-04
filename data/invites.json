@@ -1,0 +1,96 @@
+{
+  "e329d2b1": {
+    "tituloConvite": "Chá Revelação da Ana & do Lucas",
+    "nomesCurtos": "Ana & Luc",
+    "subtituloAbertura": "Venha descobrir esse grande segredo com a gente!",
+    "fraseTopo": "Prepare o coração e a torcida! Vamos celebrar juntos a chegada do nosso maior amor.",
+    "dataEventoISO": "2027-04-21T15:30",
+    "dataTexto": "Quarta-feira, 21 de abril de 2027",
+    "horarioTexto": "Às 15h30",
+    "localNome": "",
+    "enderecoCompleto": "",
+    "linkMapa": "",
+    "frasePresente": "Sua presença é o nosso maior presente! Caso queira nos presentear, a escolha do presente é totalmente livre.",
+    "chavePix": "",
+    "whatsappPais": "",
+    "suaMarca": "Seu Atelier de Convites",
+    "whatsappVendas": "",
+    "mensagemVendas": "Olá! Vi o convite interativo de Chá Revelação e quero encomendar o meu!",
+    "fotoCasalUrl": "/src/assets/images/casal_cha_revelacao_1796153494996.jpg",
+    "galeriaFotos": [
+      {
+        "id": "ultrassom",
+        "label": "Ultrassom do Bebê",
+        "caption": "Nosso primeiro olhar cheio de amor",
+        "imageUrl": "/src/assets/images/ultrassom_bebe_1796155092303.jpg",
+        "isUltrasound": true
+      },
+      {
+        "id": "galeria-1",
+        "label": "Mamãe & Papai",
+        "caption": "Contando os dias para esse encontro",
+        "imageUrl": "/src/assets/images/casal_cha_revelacao_1796153494996.jpg",
+        "isUltrasound": false
+      },
+      {
+        "id": "galeria-2",
+        "label": "Preparativos",
+        "caption": "Cada detalhe feito com muito carinho",
+        "imageUrl": "/src/assets/images/momento_cha_galeria_1796155092312.jpg",
+        "isUltrasound": false
+      }
+    ],
+    "id": "e329d2b1",
+    "pixLocked": false,
+    "createdAt": "2026-12-01T20:08:24.502Z"
+  },
+  "2693f223": {
+    "tituloConvite": "Chá Revelação",
+    "nomesCurtos": "Ana & Lucas",
+    "subtituloAbertura": "Venha descobrir esse grande segredo com a gente!",
+    "fraseTopo": "Prepare o coração e a torcida! Vamos celebrar juntos a chegada do nosso maior amor.",
+    "dataEventoISO": "",
+    "dataTexto": "",
+    "horarioTexto": "",
+    "localNome": "",
+    "cidade": "São Paulo - SP",
+    "bairro": "Centro",
+    "rua": "Rua das Flores",
+    "numero": "120",
+    "enderecoCompleto": "Rua das Flores, 120 · Centro · São Paulo - SP",
+    "linkMapa": "",
+    "frasePresente": "Sua presença é o nosso maior presente! Caso queira nos presentear, a escolha do presente é totalmente livre.",
+    "chavePix": "",
+    "whatsappPais": "",
+    "suaMarca": "",
+    "whatsappVendas": "",
+    "mensagemVendas": "",
+    "fotoCasalUrl": "",
+    "galeriaFotos": [
+      {
+        "id": "u1",
+        "label": "Ultrassom 1",
+        "caption": "",
+        "imageUrl": "/a.jpg",
+        "isUltrasound": true
+      },
+      {
+        "id": "u2",
+        "label": "Ultrassom 2",
+        "caption": "",
+        "imageUrl": "/b.jpg",
+        "isUltrasound": true
+      },
+      {
+        "id": "u3",
+        "label": "Ultrassom 3",
+        "caption": "",
+        "imageUrl": "/c.jpg",
+        "isUltrasound": true
+      }
+    ],
+    "id": "2693f223",
+    "pixLocked": false,
+    "createdAt": "2026-12-01T21:42:40.577Z"
+  }
+}

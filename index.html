@@ -1,0 +1,3104 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Convite Chá Revelação</title>
+    <meta
+      name="description"
+      content="Menino ou Menina? Abra o convite interativo de Chá Revelação, veja o ultrassom, dê seu palpite e confirme presença!"
+    />
+    <meta property="og:title" content="Convite Chá Revelação" />
+    <meta
+      property="og:description"
+      content="Venha descobrir esse grande segredo com a gente!"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#4facfe" />
+
+    <!-- Fontes Festivas e Arredondadas: Fredoka (Títulos) & Poppins (Textos) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --sky-blue: #4facfe;
+        --sky-light: #70c1ff;
+        --blue-vivid: #157be6;
+        --blue-deep: #0e5eb5;
+        --blue-soft: #eaf5ff;
+
+        --pink-joy: #ff758c;
+        --pink-light: #ff8fb1;
+        --pink-vivid: #e6396b;
+        --pink-deep: #c42352;
+        --pink-soft: #fff0f4;
+
+        --gold-bright: #ffbe0b;
+        --gold-light: #ffd166;
+        --gold-ink: #7a5200;
+
+        --whatsapp-green: #1ea853;
+        --whatsapp-dark: #15853f;
+
+        --surface-white: #ffffff;
+        --ink-dark: #1f243a;
+        --ink-body: #4b526a;
+        --ink-muted: #6e758f;
+
+        --font-display: 'Fredoka', 'Poppins', sans-serif;
+        --font-body: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+
+        --radius-card: 26px;
+        --radius-inner: 16px;
+        --ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        font-family: var(--font-body);
+        color: var(--ink-dark);
+        min-height: 100dvh;
+        line-height: 1.55;
+        overflow-x: hidden;
+        background-color: #6ab7ff;
+        background-image:
+          radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.35) 0%, transparent 40%),
+          radial-gradient(circle at 88% 22%, rgba(255, 209, 102, 0.28) 0%, transparent 42%),
+          linear-gradient(155deg, #4facfe 0%, #70c1ff 36%, #ff8fb1 72%, #ff758c 100%);
+        background-attachment: fixed;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body.splash-locked {
+        overflow: hidden;
+        height: 100dvh;
+      }
+
+      /* Canvas único para rajadas de confetes (sempre na frente de tudo) */
+      #confetti-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        pointer-events: none;
+        z-index: 99999;
+      }
+
+      /* Camada para rajada de balõezinhos ao votar (sempre na frente de todos os cartões) */
+      .team-balloons-layer {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 99998;
+      }
+
+      .team-balloon {
+        position: absolute;
+        bottom: -70px;
+        opacity: 0;
+        filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.22));
+        will-change: transform, opacity;
+        animation: riseTeamBalloon var(--dur, 2.8s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0ms) forwards;
+      }
+
+      @keyframes riseTeamBalloon {
+        0% {
+          transform: translate3d(0, 0, 0) scale(0.88) rotate(var(--rot-start, -5deg));
+          opacity: 0;
+        }
+        8% {
+          opacity: 1;
+        }
+        52% {
+          transform: translate3d(var(--sway-mid, 16px), -60vh, 0) scale(1.02) rotate(var(--rot-mid, 5deg));
+          opacity: 1;
+        }
+        88% {
+          opacity: 0.96;
+        }
+        100% {
+          transform: translate3d(var(--sway-end, -12px), -125vh, 0) scale(1.05) rotate(var(--rot-end, -4deg));
+          opacity: 0;
+        }
+      }
+
+      /* =====================================================
+         ANIMAÇÃO CONTÍNUA DE BALÕEZINHOS SUAVES (AZUIS E ROSAS)
+         ===================================================== */
+      .bg-balloons-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 1;
+      }
+
+      .bg-balloon {
+        position: absolute;
+        bottom: -130px;
+        width: 46px;
+        height: 66px;
+        opacity: 0;
+        will-change: transform;
+        animation: floatSoftBalloon linear infinite;
+      }
+
+      .bg-b1 { left: 6%; animation-duration: 15s; animation-delay: -1s; }
+      .bg-b2 { left: 19%; animation-duration: 18s; animation-delay: -7s; }
+      .bg-b3 { left: 34%; animation-duration: 16s; animation-delay: -12s; }
+      .bg-b4 { left: 52%; animation-duration: 19s; animation-delay: -4s; }
+      .bg-b5 { left: 68%; animation-duration: 17s; animation-delay: -10s; }
+      .bg-b6 { left: 82%; animation-duration: 20s; animation-delay: -15s; }
+      .bg-b7 { left: 92%; animation-duration: 16.5s; animation-delay: -3s; }
+
+      @keyframes floatSoftBalloon {
+        0% {
+          transform: translate3d(0, 0, 0) rotate(-4deg);
+          opacity: 0;
+        }
+        12% {
+          opacity: 0.48;
+        }
+        50% {
+          transform: translate3d(16px, -58vh, 0) rotate(4deg);
+          opacity: 0.52;
+        }
+        88% {
+          opacity: 0.42;
+        }
+        100% {
+          transform: translate3d(-12px, -120vh, 0) rotate(-3deg);
+          opacity: 0;
+        }
+      }
+
+      /* =====================================================
+         1. TELA DE ABERTURA (SPLASH SCREEN)
+         ===================================================== */
+      .splash-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+        overflow: hidden;
+        background: linear-gradient(155deg, #4facfe 0%, #70c1ff 38%, #ff8fb1 74%, #ff758c 100%);
+        transition:
+          opacity 550ms var(--ease-pop),
+          transform 650ms var(--ease-pop),
+          visibility 650ms linear;
+        will-change: opacity, transform;
+      }
+
+      .splash-screen.is-closed {
+        opacity: 0;
+        transform: scale(1.04);
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .splash-balloons-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 1;
+      }
+
+      .splash-balloons-layer.is-removed {
+        display: none;
+      }
+
+      .balloon {
+        position: absolute;
+        bottom: -150px;
+        width: 58px;
+        height: 78px;
+        will-change: transform;
+        animation: floatBalloon linear infinite;
+      }
+
+      .balloon-1 { left: 6%; animation-duration: 11s; animation-delay: -1s; }
+      .balloon-2 { left: 22%; animation-duration: 13.5s; animation-delay: -5.5s; }
+      .balloon-3 { left: 41%; animation-duration: 12s; animation-delay: -8s; }
+      .balloon-4 { left: 60%; animation-duration: 14s; animation-delay: -3s; }
+      .balloon-5 { left: 77%; animation-duration: 11.5s; animation-delay: -6.5s; }
+      .balloon-6 { left: 89%; animation-duration: 13s; animation-delay: -2s; }
+
+      @keyframes floatBalloon {
+        0% {
+          transform: translate3d(0, 0, 0) rotate(-4deg);
+          opacity: 0;
+        }
+        10% { opacity: 0.95; }
+        50% { transform: translate3d(14px, -58vh, 0) rotate(4deg); }
+        90% { opacity: 0.95; }
+        100% {
+          transform: translate3d(-10px, -122vh, 0) rotate(-3deg);
+          opacity: 0;
+        }
+      }
+
+      .splash-card {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 410px;
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 30px;
+        padding: 36px 24px 32px;
+        text-align: center;
+        box-shadow:
+          0 24px 54px -16px rgba(24, 34, 68, 0.28),
+          0 0 0 4px rgba(255, 255, 255, 0.42);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .splash-icon-wrap {
+        width: 92px;
+        height: 92px;
+        border-radius: 26px;
+        background: linear-gradient(135deg, #eaf5ff 0%, #fff0f4 100%);
+        border: 3px solid var(--gold-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 24px -10px rgba(255, 117, 140, 0.35);
+      }
+
+      .splash-title {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 8vw, 2.55rem);
+        font-weight: 700;
+        line-height: 1.12;
+        color: var(--ink-dark);
+        text-wrap: balance;
+      }
+
+      .splash-title .txt-boy { color: var(--blue-vivid); }
+      .splash-title .txt-girl { color: var(--pink-vivid); }
+
+      .splash-subtitle {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ink-body);
+        max-width: 28ch;
+        text-wrap: balance;
+      }
+
+      .btn-open-invite {
+        margin-top: 8px;
+        width: 100%;
+        min-height: 54px;
+        padding: 14px 24px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--blue-vivid) 0%, #8656c7 50%, var(--pink-vivid) 100%);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 14px 28px -10px rgba(21, 123, 230, 0.55);
+        animation: pulseBtn 2s ease-in-out infinite;
+        transition: transform 160ms var(--ease-pop);
+      }
+
+      .btn-open-invite:active { transform: scale(0.97); }
+
+      @keyframes pulseBtn {
+        0%, 100% {
+          transform: scale(1);
+          box-shadow:
+            0 14px 28px -10px rgba(230, 57, 107, 0.5),
+            0 0 0 0 rgba(255, 209, 102, 0.65);
+        }
+        50% {
+          transform: scale(1.025);
+          box-shadow:
+            0 18px 34px -10px rgba(21, 123, 230, 0.55),
+            0 0 0 10px rgba(255, 209, 102, 0);
+        }
+      }
+
+      /* =====================================================
+         BARRA SUTIL DE ADMIN NO TOPO (FORA DO CONVITE)
+         ===================================================== */
+      .admin-top-bar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+      }
+
+      .btn-admin-subtle {
+        min-height: 36px;
+        padding: 6px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.28);
+        backdrop-filter: blur(6px);
+        color: #ffffff;
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: background-color 160ms ease, transform 160ms ease;
+      }
+
+      .btn-admin-subtle:hover {
+        background: rgba(255, 255, 255, 0.42);
+      }
+
+      /* =====================================================
+         CONTEÚDO PRINCIPAL DO CONVITE
+         ===================================================== */
+      .main-content {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: max(12px, env(safe-area-inset-top)) 16px max(34px, env(safe-area-inset-bottom));
+        opacity: 0;
+        transform: translateY(16px);
+        transition:
+          opacity 550ms var(--ease-pop) 100ms,
+          transform 550ms var(--ease-pop) 100ms;
+      }
+
+      .main-content.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .stack-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .cards-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      @media (min-width: 820px) {
+        .main-content {
+          padding: 24px 28px 44px;
+        }
+        .cards-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 20px;
+          align-items: stretch;
+        }
+      }
+
+      .card {
+        background: var(--surface-white);
+        border-radius: var(--radius-card);
+        padding: 26px 20px;
+        box-shadow: 0 18px 40px -18px rgba(24, 34, 68, 0.22);
+      }
+
+      @media (min-width: 640px) {
+        .card {
+          padding: 30px 28px;
+        }
+      }
+
+      /* =====================================================
+         2. TOPO COM FOTO DO CASAL CLICÁVEL & CONTAGEM
+         ===================================================== */
+      .hero-card {
+        text-align: center;
+        padding: 32px 20px 28px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 7px;
+        background: linear-gradient(90deg, var(--sky-blue) 0%, var(--gold-bright) 50%, var(--pink-joy) 100%);
+      }
+
+      .photo-frame-wrapper {
+        position: relative;
+        width: 164px;
+        height: 164px;
+        margin: 4px auto 20px;
+      }
+
+      .photo-trigger-btn {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: none;
+        background: transparent;
+        border-radius: 50%;
+        cursor: pointer;
+        display: block;
+      }
+
+      .photo-double-ring {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        padding: 5px;
+        background: linear-gradient(135deg, var(--sky-blue) 0%, var(--gold-bright) 50%, var(--pink-joy) 100%);
+        box-shadow: 0 14px 30px -12px rgba(21, 123, 230, 0.4);
+      }
+
+      .photo-inner-ring {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        padding: 4px;
+        background: #ffffff;
+        border: 3px solid var(--pink-joy);
+        overflow: hidden;
+      }
+
+      .couple-photo {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .photo-camera-badge {
+        position: absolute;
+        right: 2px;
+        bottom: 2px;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 3px solid #ffffff;
+        background: var(--ink-dark);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
+        pointer-events: none;
+      }
+
+      .hero-kicker {
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gold-ink);
+        background: #fff6da;
+        display: inline-block;
+        padding: 4px 14px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.85rem, 6.8vw, 2.75rem);
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink-dark);
+        text-wrap: balance;
+        max-width: 18ch;
+        margin: 0 auto 10px;
+      }
+
+      .hero-lead {
+        font-size: 14.5px;
+        color: var(--ink-body);
+        max-width: 42ch;
+        margin: 0 auto 24px;
+      }
+
+      .countdown-heading {
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink-muted);
+        margin-bottom: 12px;
+      }
+
+      .countdown-boxes {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        max-width: 460px;
+        margin: 0 auto;
+      }
+
+      .cd-box {
+        border-radius: 16px;
+        padding: 12px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        box-shadow: 0 8px 18px -10px rgba(24, 34, 68, 0.35);
+      }
+
+      .cd-box.blue { background: linear-gradient(150deg, #4facfe 0%, #157be6 100%); }
+      .cd-box.pink { background: linear-gradient(150deg, #ff8fb1 0%, #e6396b 100%); }
+      .cd-box.gold { background: linear-gradient(150deg, #ffd166 0%, #f59e0b 100%); color: #3d2800; }
+
+      .cd-num {
+        font-family: var(--font-display);
+        font-size: clamp(1.5rem, 5.5vw, 2rem);
+        font-weight: 700;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .cd-label {
+        font-size: 11px;
+        font-weight: 600;
+        margin-top: 3px;
+        opacity: 0.95;
+      }
+
+      .countdown-finished {
+        grid-column: 1 / -1;
+        padding: 14px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, var(--blue-soft), var(--pink-soft));
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink-dark);
+      }
+
+      /* =====================================================
+         CABEÇALHOS DAS SEÇÕES
+         ===================================================== */
+      .card-title {
+        font-family: var(--font-display);
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--ink-dark);
+        line-height: 1.2;
+        margin-bottom: 6px;
+      }
+
+      .card-subtitle {
+        font-size: 14px;
+        color: var(--ink-body);
+        margin-bottom: 20px;
+      }
+
+      /* =====================================================
+         3. SEÇÃO DO ULTRASSOM (MINI GALERIA DESLIZÁVEL COM 3 FOTOS)
+         ===================================================== */
+      .ultrasound-carousel {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        gap: 12px;
+        scrollbar-width: none;
+      }
+
+      .ultrasound-carousel::-webkit-scrollbar {
+        display: none;
+      }
+
+      .ultrasound-slide {
+        flex: 0 0 100%;
+        scroll-snap-align: start;
+        border-radius: 22px;
+        border: 3px solid var(--gold-light);
+        overflow: hidden;
+        background: #171c2b;
+        box-shadow: 0 12px 28px -14px rgba(24, 34, 68, 0.32);
+      }
+
+      .ultrasound-photo-trigger {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border: none;
+        padding: 0;
+        background: transparent;
+        cursor: pointer;
+        display: block;
+        position: relative;
+      }
+
+      .ultrasound-photo-trigger.is-empty {
+        cursor: default;
+      }
+
+      .ultrasound-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .ultrasound-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: #ffffff;
+        padding: 24px;
+        text-align: center;
+        background: linear-gradient(145deg, #25304c 0%, #3b2d4a 100%);
+      }
+
+      .ultrasound-placeholder span {
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 600;
+        opacity: 0.9;
+      }
+
+      .ultrasound-bar {
+        padding: 13px 16px;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .ultrasound-caption {
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink-dark);
+      }
+
+      .ultrasound-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-ultrasound-upload {
+        min-height: 44px;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--sky-blue) 0%, var(--blue-vivid) 100%);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-ultrasound-zoom {
+        min-height: 44px;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 12px;
+        background: var(--pink-soft);
+        color: var(--pink-deep);
+        font-family: var(--font-display);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .ultrasound-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .ultrasound-dot-btn {
+        min-width: 40px;
+        min-height: 36px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        border: 1.5px solid #dce3f0;
+        background: #f5f7fb;
+        color: var(--ink-body);
+        font-family: var(--font-display);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+      }
+
+      .ultrasound-dot-btn.is-active {
+        background: linear-gradient(135deg, var(--sky-blue) 0%, var(--pink-joy) 100%);
+        border-color: transparent;
+        color: #ffffff;
+      }
+
+      /* Lightbox do Ultrassom */
+      .lightbox-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgba(15, 20, 36, 0.88);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .lightbox-modal.is-open { display: flex; }
+
+      .lightbox-box {
+        width: 100%;
+        max-width: 680px;
+        background: #ffffff;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+      }
+
+      .lightbox-img {
+        width: 100%;
+        max-height: 70dvh;
+        object-fit: contain;
+        background: #121726;
+        display: block;
+      }
+
+      .lightbox-footer {
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .lightbox-close {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 12px;
+        border: none;
+        background: var(--pink-soft);
+        color: var(--pink-deep);
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* =====================================================
+         4. QUANDO & ONDE
+         ===================================================== */
+      .info-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      .info-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+      }
+
+      .info-row > div:last-child {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .info-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .info-icon.blue { background: var(--blue-soft); color: var(--blue-vivid); }
+      .info-icon.pink { background: var(--pink-soft); color: var(--pink-vivid); }
+      .info-icon.gold { background: #fff6db; color: #c27803; }
+
+      .info-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .info-value {
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink-dark);
+        word-break: break-word;
+        overflow-wrap: anywhere;
+      }
+
+      .btn-map {
+        width: 100%;
+        min-height: 50px;
+        padding: 12px 18px;
+        border: none;
+        border-radius: var(--radius-inner);
+        background: linear-gradient(135deg, #4facfe 0%, var(--blue-vivid) 100%);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 15.5px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        box-shadow: 0 10px 22px -10px rgba(21, 123, 230, 0.55);
+        transition: transform 160ms var(--ease-pop);
+      }
+
+      .btn-map:active { transform: scale(0.98); }
+
+      .inline-notice {
+        margin-top: 10px;
+        min-height: 18px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #b45309;
+        text-align: center;
+      }
+
+      /* =====================================================
+         5. BRINCADEIRA DO PALPITE
+         ===================================================== */
+      .vote-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .vote-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .btn-team {
+        min-height: 102px;
+        padding: 16px 12px;
+        border-radius: 18px;
+        border: 3px solid transparent;
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-align: center;
+        transition:
+          transform 180ms var(--ease-pop),
+          box-shadow 180ms var(--ease-pop),
+          border-color 180ms ease;
+      }
+
+      .btn-team .team-emoji { font-size: 28px; line-height: 1; }
+
+      .btn-team.boy {
+        background: linear-gradient(155deg, #4facfe 0%, #157be6 100%);
+        box-shadow: 0 12px 24px -12px rgba(21, 123, 230, 0.6);
+      }
+
+      .btn-team.girl {
+        background: linear-gradient(155deg, #ff8fb1 0%, #e6396b 100%);
+        box-shadow: 0 12px 24px -12px rgba(230, 57, 107, 0.6);
+      }
+
+      .btn-team:active { transform: scale(0.96); }
+
+      .btn-team.is-selected {
+        border-color: var(--gold-bright);
+        transform: translateY(-3px) scale(1.02);
+        box-shadow:
+          0 16px 30px -10px rgba(24, 34, 68, 0.3),
+          0 0 0 4px rgba(255, 209, 102, 0.45);
+      }
+
+      .vote-status {
+        min-height: 48px;
+        padding: 11px 14px;
+        border-radius: 14px;
+        background: #f5f7fb;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--ink-body);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        transition: transform 250ms var(--ease-pop), background-color 220ms ease;
+      }
+
+      .vote-status.pop-boy {
+        background: var(--blue-soft);
+        color: var(--blue-deep);
+        font-weight: 600;
+        animation: popBanner 360ms var(--ease-pop);
+      }
+
+      .vote-status.pop-girl {
+        background: var(--pink-soft);
+        color: var(--pink-deep);
+        font-weight: 600;
+        animation: popBanner 360ms var(--ease-pop);
+      }
+
+      @keyframes popBanner {
+        0% { transform: scale(0.93); }
+        60% { transform: scale(1.03); }
+        100% { transform: scale(1); }
+      }
+
+      /* =====================================================
+         6. PRESENTES (ESCOLHA LIVRE) & ÁREA DO PIX
+         ===================================================== */
+      .gift-free-note {
+        padding: 15px 16px;
+        border-radius: var(--radius-inner);
+        background: linear-gradient(135deg, #f3f9ff 0%, #fff3f7 100%);
+        color: var(--ink-dark);
+        font-size: 14.5px;
+        font-weight: 500;
+        margin-bottom: 16px;
+      }
+
+      .pix-panel {
+        padding: 16px;
+        border-radius: var(--radius-inner);
+        border: 2px dashed #d3d9e8;
+        background: #f9fbff;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .pix-setup-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-dark);
+      }
+
+      .pix-input {
+        width: 100%;
+        min-height: 48px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 2px solid #dce3f0;
+        background: #ffffff;
+        color: var(--ink-dark);
+        font-family: var(--font-body);
+        font-size: 14.5px;
+        outline: none;
+      }
+
+      .pix-input:focus { border-color: var(--sky-blue); }
+
+      .btn-save-pix {
+        width: 100%;
+        min-height: 48px;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 13px;
+        background: linear-gradient(135deg, var(--blue-vivid) 0%, var(--blue-deep) 100%);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 160ms var(--ease-pop);
+      }
+
+      .btn-save-pix:active { transform: scale(0.98); }
+
+      .btn-copy-pix {
+        width: 100%;
+        min-height: 50px;
+        padding: 12px 16px;
+        border: none;
+        border-radius: 13px;
+        background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-bright) 100%);
+        color: #3d2800;
+        font-family: var(--font-display);
+        font-size: 15.5px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 8px 18px -10px rgba(245, 158, 11, 0.65);
+        transition: transform 160ms var(--ease-pop);
+      }
+
+      .btn-copy-pix:active { transform: scale(0.98); }
+
+      .pix-feedback {
+        min-height: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .pix-feedback.is-success { color: #15803d; }
+      .pix-feedback.is-error { color: #c81e3a; }
+
+      .is-hidden { display: none !important; }
+
+      /* =====================================================
+         7. CONFIRMAÇÃO DE PRESENÇA NO WHATSAPP
+         ===================================================== */
+      .rsvp-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .input-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-dark);
+        margin-bottom: 7px;
+      }
+
+      .name-input {
+        width: 100%;
+        min-height: 50px;
+        padding: 12px 15px;
+        border-radius: var(--radius-inner);
+        border: 2px solid #dce3f0;
+        background: #f8faff;
+        color: var(--ink-dark);
+        font-family: var(--font-body);
+        font-size: 15px;
+        outline: none;
+        transition: border-color 160ms ease, background-color 160ms ease;
+      }
+
+      .name-input:focus {
+        border-color: var(--sky-blue);
+        background: #ffffff;
+      }
+
+      .rsvp-error {
+        min-height: 22px;
+        margin: 8px 0 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #c81e3a;
+      }
+
+      .btn-whatsapp {
+        width: 100%;
+        min-height: 54px;
+        padding: 14px 20px;
+        border: none;
+        border-radius: var(--radius-inner);
+        background: linear-gradient(135deg, var(--whatsapp-green) 0%, var(--whatsapp-dark) 100%);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 12px 24px -10px rgba(30, 168, 83, 0.58);
+        transition: transform 160ms var(--ease-pop);
+      }
+
+      .btn-whatsapp:active { transform: scale(0.98); }
+
+      /* =====================================================
+         8. RODAPÉ
+         ===================================================== */
+      .viral-footer {
+        text-align: center;
+        padding: 10px 12px 6px;
+      }
+
+      .viral-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        color: var(--ink-dark);
+        font-size: 12.5px;
+        font-weight: 500;
+        text-decoration: none;
+        box-shadow: 0 6px 16px -10px rgba(24, 34, 68, 0.25);
+        transition: transform 160ms var(--ease-pop), background-color 160ms ease;
+      }
+
+      .viral-link strong {
+        color: var(--pink-deep);
+        font-weight: 700;
+        margin-left: 4px;
+      }
+
+      .viral-link:hover {
+        background: #ffffff;
+        transform: translateY(-1px);
+      }
+
+      /* =====================================================
+         MODAIS ADMIN (LOGIN + PAINEL DE EDIÇÃO SIMPLIFICADO)
+         ===================================================== */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 85;
+        background: rgba(15, 20, 36, 0.65);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+
+      .modal-backdrop.is-open { display: flex; }
+
+      .modal-card {
+        width: 100%;
+        max-width: 460px;
+        max-height: 90dvh;
+        background: #ffffff;
+        border-radius: 26px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      .modal-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid #e6ebf5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-title {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ink-dark);
+      }
+
+      .modal-close {
+        min-width: 44px;
+        min-height: 44px;
+        border: none;
+        border-radius: 12px;
+        background: #f1f5f9;
+        color: var(--ink-dark);
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .modal-body {
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .c-field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-dark);
+        margin-bottom: 5px;
+      }
+
+      .c-field input,
+      .c-field select {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 13px;
+        border-radius: 12px;
+        border: 1.5px solid #d5deed;
+        font-family: var(--font-body);
+        font-size: 14.5px;
+        color: var(--ink-dark);
+        background: #fafcff;
+        outline: none;
+      }
+
+      .c-field input:focus,
+      .c-field select:focus {
+        border-color: var(--sky-blue);
+        background: #ffffff;
+      }
+
+      .creator-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .time-select-row {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .time-colon {
+        font-family: var(--font-display);
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .admin-ultrasound-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .admin-ultrasound-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 1.5px solid #d5deed;
+        background: #fafcff;
+      }
+
+      .admin-ultrasound-thumb {
+        width: 52px;
+        height: 40px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #e2e8f0;
+        flex-shrink: 0;
+      }
+
+      .admin-ultrasound-label {
+        flex: 1;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--ink-dark);
+      }
+
+      .btn-admin-ultrasound {
+        min-height: 40px;
+        padding: 7px 12px;
+        border: 1.5px dashed var(--sky-blue);
+        border-radius: 10px;
+        background: var(--blue-soft);
+        color: var(--blue-deep);
+        font-family: var(--font-display);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .modal-error {
+        min-height: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #c81e3a;
+      }
+
+      .btn-admin-primary {
+        width: 100%;
+        min-height: 50px;
+        padding: 12px 18px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--blue-vivid) 0%, var(--pink-vivid) 100%);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .not-found-card {
+        max-width: 460px;
+        margin: 60px auto;
+        text-align: center;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--gold-bright);
+        outline-offset: 2px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .balloon,
+        .bg-balloon,
+        .btn-open-invite {
+          animation: none;
+        }
+        .splash-screen,
+        .main-content,
+        .btn-team {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="splash-locked">
+    <!-- Balõezinhos suaves (azuis e rosas) subindo continuamente pelo fundo -->
+    <div id="bg-balloons-layer" class="bg-balloons-layer" aria-hidden="true">
+      <svg class="bg-balloon bg-b1" viewBox="0 0 60 86" fill="none">
+        <ellipse cx="30" cy="30" rx="22" ry="26" fill="#1E88E5" />
+        <polygon points="26,56 34,56 30,61" fill="#1565C0" />
+        <path d="M30 61 Q34 72 28 84" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="bg-balloon bg-b2" viewBox="0 0 60 86" fill="none">
+        <ellipse cx="30" cy="30" rx="22" ry="26" fill="#FF4D79" />
+        <polygon points="26,56 34,56 30,61" fill="#D81B60" />
+        <path d="M30 61 Q26 72 32 84" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="bg-balloon bg-b3" viewBox="0 0 60 86" fill="none">
+        <ellipse cx="30" cy="30" rx="22" ry="26" fill="#4FACFE" />
+        <polygon points="26,56 34,56 30,61" fill="#0288D1" />
+        <path d="M30 61 Q34 72 28 84" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="bg-balloon bg-b4" viewBox="0 0 60 86" fill="none">
+        <ellipse cx="30" cy="30" rx="22" ry="26" fill="#FF758C" />
+        <polygon points="26,56 34,56 30,61" fill="#E91E63" />
+        <path d="M30 61 Q26 72 32 84" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="bg-balloon bg-b5" viewBox="0 0 60 86" fill="none">
+        <ellipse cx="30" cy="30" rx="22" ry="26" fill="#70C1FF" />
+        <polygon points="26,56 34,56 30,61" fill="#1565C0" />
+        <path d="M30 61 Q34 72 28 84" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="bg-balloon bg-b6" viewBox="0 0 60 86" fill="none">
+        <ellipse cx="30" cy="30" rx="22" ry="26" fill="#FF8FB1" />
+        <polygon points="26,56 34,56 30,61" fill="#C2185B" />
+        <path d="M30 61 Q26 72 32 84" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="bg-balloon bg-b7" viewBox="0 0 60 86" fill="none">
+        <ellipse cx="30" cy="30" rx="22" ry="26" fill="#2979FF" />
+        <polygon points="26,56 34,56 30,61" fill="#1565C0" />
+        <path d="M30 61 Q34 72 28 84" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+    </div>
+
+    <!-- ===================================================
+         1. TELA DE ABERTURA (SPLASH SCREEN)
+         =================================================== -->
+    <section
+      id="splash-screen"
+      class="splash-screen"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="splash-title"
+    >
+      <div id="splash-balloons-layer" class="splash-balloons-layer" aria-hidden="true">
+        <svg class="balloon balloon-1" viewBox="0 0 60 86" fill="none">
+          <ellipse cx="30" cy="30" rx="24" ry="28" fill="#1E88E5" />
+          <ellipse cx="22" cy="20" rx="6" ry="10" transform="rotate(-18 22 20)" fill="#90CAF9" opacity="0.6" />
+          <polygon points="26,58 34,58 30,63" fill="#1565C0" />
+          <path d="M30 63 Q34 73 27 85" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg class="balloon balloon-2" viewBox="0 0 60 86" fill="none">
+          <ellipse cx="30" cy="30" rx="24" ry="28" fill="#FF4D79" />
+          <ellipse cx="22" cy="20" rx="6" ry="10" transform="rotate(-18 22 20)" fill="#FFC1D0" opacity="0.65" />
+          <polygon points="26,58 34,58 30,63" fill="#D81B60" />
+          <path d="M30 63 Q25 74 32 85" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg class="balloon balloon-3" viewBox="0 0 60 86" fill="none">
+          <ellipse cx="30" cy="30" rx="24" ry="28" fill="#38B6FF" />
+          <ellipse cx="22" cy="20" rx="6" ry="10" transform="rotate(-18 22 20)" fill="#CBEBFF" opacity="0.65" />
+          <polygon points="26,58 34,58 30,63" fill="#0288D1" />
+          <path d="M30 63 Q35 74 29 85" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg class="balloon balloon-4" viewBox="0 0 60 86" fill="none">
+          <ellipse cx="30" cy="30" rx="24" ry="28" fill="#FF7597" />
+          <ellipse cx="22" cy="20" rx="6" ry="10" transform="rotate(-18 22 20)" fill="#FFD6E0" opacity="0.65" />
+          <polygon points="26,58 34,58 30,63" fill="#E91E63" />
+          <path d="M30 63 Q24 73 31 85" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg class="balloon balloon-5" viewBox="0 0 60 86" fill="none">
+          <ellipse cx="30" cy="30" rx="24" ry="28" fill="#2979FF" />
+          <ellipse cx="22" cy="20" rx="6" ry="10" transform="rotate(-18 22 20)" fill="#9EC5FF" opacity="0.6" />
+          <polygon points="26,58 34,58 30,63" fill="#1565C0" />
+          <path d="M30 63 Q34 73 28 85" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg class="balloon balloon-6" viewBox="0 0 60 86" fill="none">
+          <ellipse cx="30" cy="30" rx="24" ry="28" fill="#F53B70" />
+          <ellipse cx="22" cy="20" rx="6" ry="10" transform="rotate(-18 22 20)" fill="#FFB3C7" opacity="0.65" />
+          <polygon points="26,58 34,58 30,63" fill="#C2185B" />
+          <path d="M30 63 Q26 73 32 85" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="splash-card">
+        <div class="splash-icon-wrap" aria-hidden="true">
+          <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="halfHeart" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4FACFE" />
+                <stop offset="48%" stop-color="#4FACFE" />
+                <stop offset="52%" stop-color="#FF758C" />
+                <stop offset="100%" stop-color="#FF758C" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M32 54C32 54 9 39.5 9 23C9 15.8 14.8 10 22 10C26.5 10 30.3 12.2 32 15.6C33.7 12.2 37.5 10 42 10C49.2 10 55 15.8 55 23C55 39.5 32 54 32 54Z"
+              fill="url(#halfHeart)"
+            />
+            <path
+              d="M27.5 23.5C27.5 21 29.5 19.2 32 19.2C34.5 19.2 36.5 20.8 36.5 23.2C36.5 25.3 34.9 26.2 33.4 27.3C32.3 28.1 32 29 32 30.5"
+              stroke="#FFFFFF"
+              stroke-width="3.2"
+              stroke-linecap="round"
+            />
+            <circle cx="32" cy="36.2" r="2.1" fill="#FFFFFF" />
+          </svg>
+        </div>
+
+        <h1 id="splash-title" class="splash-title">
+          <span class="txt-boy">Menino</span> ou <span class="txt-girl">Menina?</span>
+        </h1>
+
+        <p id="splash-subtitle" class="splash-subtitle">
+          Venha descobrir esse grande segredo com a gente!
+        </p>
+
+        <button id="btn-open-invite" class="btn-open-invite" type="button">
+          <span>Toque para abrir o convite</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M5 12H19M13 6L19 12L13 18"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         CONTEÚDO PRINCIPAL DO CONVITE
+         =================================================== -->
+    <main id="main-content" class="main-content" aria-hidden="true">
+      <!-- Botão bem sutil no topo fora do corpo do convite -->
+      <div class="admin-top-bar">
+        <button id="btn-admin-top" class="btn-admin-subtle" type="button">Admin</button>
+      </div>
+
+      <div id="invite-layout" class="stack-layout">
+        <!-- 2. TOPO COM FOTO DO CASAL CLICÁVEL E CONTAGEM REGRESSIVA -->
+        <header class="card hero-card">
+          <div class="photo-frame-wrapper">
+            <button
+              id="btn-couple-photo"
+              class="photo-trigger-btn"
+              type="button"
+              title="Toque para escolher a foto do casal na galeria"
+              aria-label="Toque para escolher a foto do casal na galeria"
+            >
+              <div class="photo-double-ring">
+                <div class="photo-inner-ring">
+                  <img
+                    id="couple-photo-img"
+                    class="couple-photo"
+                    src="/src/assets/images/casal_cha_revelacao_1796153494996.jpg"
+                    alt="Foto do casal feliz esperando o bebê"
+                    referrerpolicy="no-referrer"
+                  />
+                </div>
+              </div>
+              <span class="photo-camera-badge" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M23 19C23 20.1046 22.1046 21 21 21H3C1.89543 21 1 20.1046 1 19V8C1 6.89543 1.89543 6 3 6H7L9 3H15L17 6H21C22.1046 6 23 6.89543 23 8V19Z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2" />
+                </svg>
+              </span>
+            </button>
+            <input id="couple-photo-input" type="file" accept="image/*" class="is-hidden" />
+          </div>
+
+          <span id="hero-kicker" class="hero-kicker">Você é nosso convidado especial</span>
+          <h2 id="parents-title" class="hero-title">Chá Revelação da Ana &amp; do Lucas</h2>
+          <p id="hero-lead" class="hero-lead">
+            Prepare o coração e a torcida! Vamos celebrar juntos a chegada do nosso maior amor.
+          </p>
+
+          <p class="countdown-heading">Faltam apenas:</p>
+          <div id="countdown-boxes" class="countdown-boxes" role="timer" aria-live="off"></div>
+        </header>
+
+        <!-- 3. SEÇÃO DO ULTRASSOM (MINI GALERIA DESLIZÁVEL COM 3 FOTOS) -->
+        <section class="card" aria-labelledby="heading-ultrasound">
+          <h3 id="heading-ultrasound" class="card-title">Ultrassom do Bebê</h3>
+          <p class="card-subtitle">Deslize para ver as fotos do ultrassom e toque para ampliar.</p>
+
+          <div id="ultrasound-carousel" class="ultrasound-carousel" aria-label="Galeria de fotos do ultrassom"></div>
+          <div id="ultrasound-dots" class="ultrasound-dots" aria-label="Selecionar foto do ultrassom"></div>
+          <input id="ultrasound-photo-input" type="file" accept="image/*" class="is-hidden" />
+        </section>
+
+        <div class="cards-grid">
+          <!-- 4. QUANDO & ONDE -->
+          <section class="card" aria-labelledby="heading-when-where">
+            <h3 id="heading-when-where" class="card-title">Quando &amp; Onde</h3>
+            <p class="card-subtitle">Anote todos os detalhes para não perder a revelação.</p>
+
+            <div class="info-rows">
+              <div class="info-row">
+                <div class="info-icon blue" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2" />
+                    <path d="M16 3V7M8 3V7M3 10H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="info-label">Data</span>
+                  <span id="event-date" class="info-value">Data a definir</span>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <div class="info-icon pink" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="info-label">Horário</span>
+                  <span id="event-time" class="info-value">Horário a definir</span>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <div class="info-icon gold" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 21C16 17 19 13.8 19 10C19 6.134 15.866 3 12 3C8.134 3 5 6.134 5 10C5 13.8 8 17 12 21Z"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    />
+                    <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="info-label">Endereço</span>
+                  <span id="event-address" class="info-value">Endereço a definir</span>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-map" class="btn-map" type="button">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 21C16 17 19 13.8 19 10C19 6.134 15.866 3 12 3C8.134 3 5 6.134 5 10C5 13.8 8 17 12 21Z"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                />
+                <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2.2" />
+              </svg>
+              <span>Ver Localização no Mapa</span>
+            </button>
+            <p id="map-notice" class="inline-notice" aria-live="polite"></p>
+          </section>
+
+          <!-- 5. BRINCADEIRA DO PALPITE -->
+          <section id="vote-section" class="card vote-card" aria-labelledby="heading-vote">
+            <div>
+              <h3 id="heading-vote" class="card-title">Qual é o seu palpite?</h3>
+              <p class="card-subtitle">Escolha o seu time e entre na torcida antes da grande hora!</p>
+
+              <div class="vote-grid" role="group" aria-label="Votação do palpite">
+                <button
+                  id="btn-boy"
+                  class="btn-team boy"
+                  type="button"
+                  data-team="Time Menino 🩵"
+                  aria-pressed="false"
+                >
+                  <span class="team-emoji" aria-hidden="true">🩵</span>
+                  <span>Time Menino</span>
+                </button>
+
+                <button
+                  id="btn-girl"
+                  class="btn-team girl"
+                  type="button"
+                  data-team="Time Menina 🩷"
+                  aria-pressed="false"
+                >
+                  <span class="team-emoji" aria-hidden="true">🩷</span>
+                  <span>Time Menina</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="vote-status" class="vote-status" aria-live="polite">
+              Toque em um dos times para registrar seu palpite!
+            </div>
+          </section>
+
+          <!-- 6. PRESENTES (ESCOLHA LIVRE) & ÁREA DO PIX -->
+          <section class="card" aria-labelledby="heading-gift">
+            <h3 id="heading-gift" class="card-title">Mimos &amp; Presentes</h3>
+
+            <p id="gift-free-note" class="gift-free-note">
+              Sua presença é o nosso maior presente! Caso queira nos presentear, a escolha do presente é totalmente livre.
+            </p>
+
+            <div class="pix-panel">
+              <div id="pix-setup-box">
+                <label class="pix-setup-label" for="pix-input-field">Área dos Pais — Salvar Chave Pix</label>
+                <input
+                  id="pix-input-field"
+                  class="pix-input"
+                  type="text"
+                  placeholder="Digite apenas a chave Pix"
+                  autocomplete="off"
+                  style="margin: 8px 0 10px;"
+                />
+                <button id="btn-save-pix" class="btn-save-pix" type="button">
+                  Salvar Chave Pix
+                </button>
+              </div>
+
+              <button id="btn-copy-pix" class="btn-copy-pix is-hidden" type="button">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2.2" />
+                  <path
+                    d="M5 15H4C2.895 15 2 14.105 2 13V4C2 2.895 2.895 2 4 2H13C14.105 2 15 2.895 15 4V5"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  />
+                </svg>
+                <span>Copiar Chave Pix</span>
+              </button>
+
+              <p id="pix-feedback" class="pix-feedback" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <!-- 7. CONFIRMAÇÃO DE PRESENÇA NO WHATSAPP -->
+          <section class="card rsvp-card" aria-labelledby="heading-rsvp">
+            <div>
+              <h3 id="heading-rsvp" class="card-title">Confirme sua Presença</h3>
+              <p class="card-subtitle">
+                Digite seu nome e envie sua confirmação com seu palpite direto para o WhatsApp dos papais!
+              </p>
+
+              <label class="input-label" for="guest-name">Seu nome</label>
+              <input
+                id="guest-name"
+                class="name-input"
+                type="text"
+                autocomplete="name"
+                placeholder="Digite seu nome completo"
+              />
+
+              <p id="rsvp-error" class="rsvp-error" role="alert" aria-live="polite"></p>
+            </div>
+
+            <button id="btn-whatsapp" class="btn-whatsapp" type="button">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M21 11.5C21 16.47 16.97 20.5 12 20.5C10.35 20.5 8.81 20.06 7.49 19.29L3 20.5L4.25 16.13C3.46 14.77 3 13.19 3 11.5C3 6.53 7.03 2.5 12 2.5C16.97 2.5 21 6.53 21 11.5Z"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>Confirmar Presença no WhatsApp</span>
+            </button>
+          </section>
+        </div>
+
+        <!-- 8. RODAPÉ CLICÁVEL -->
+        <footer class="viral-footer">
+          <a id="viral-link" class="viral-link" href="#rodape" target="_blank" rel="noopener noreferrer">
+            Convite interativo criado por <strong id="viral-brand">Theo Convites</strong>
+          </a>
+        </footer>
+      </div>
+
+      <div id="not-found-card" class="card not-found-card is-hidden">
+        <h2 class="card-title">Convite não encontrado</h2>
+        <p class="card-subtitle" style="margin-bottom: 0;">
+          Verifique se o link enviado está completo e tente novamente.
+        </p>
+      </div>
+    </main>
+
+    <!-- Lightbox do Ultrassom -->
+    <div id="lightbox-modal" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Visualizar ultrassom">
+      <div class="lightbox-box">
+        <img id="lightbox-img" class="lightbox-img" src="" alt="Ultrassom do bebê ampliado" />
+        <div class="lightbox-footer">
+          <strong class="ultrasound-caption">Ultrassom do Bebê</strong>
+          <button id="lightbox-close" class="lightbox-close" type="button">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 1: Login do Administrador -->
+    <div id="admin-login-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Login do Administrador">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">Acesso Admin</h2>
+          <button id="admin-login-close" class="modal-close" type="button" aria-label="Fechar">✕</button>
+        </div>
+        <form id="admin-login-form" class="modal-body">
+          <div class="c-field">
+            <label for="admin-login-user">Login</label>
+            <input id="admin-login-user" type="text" autocomplete="username" required />
+          </div>
+          <div class="c-field">
+            <label for="admin-login-pass">Senha</label>
+            <input id="admin-login-pass" type="password" autocomplete="current-password" required />
+          </div>
+          <p id="admin-login-error" class="modal-error" role="alert"></p>
+          <button class="btn-admin-primary" type="submit">Entrar</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal 2: Painel de Edição Admin -->
+    <div id="admin-edit-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Editar Convite">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">Editar Convite</h2>
+          <button id="admin-edit-close" class="modal-close" type="button" aria-label="Fechar">✕</button>
+        </div>
+        <form id="admin-edit-form" class="modal-body">
+          <div class="c-field">
+            <label for="ed-nomes">Nomes dos pais</label>
+            <input id="ed-nomes" type="text" placeholder="Ex: Ana & Lucas" required />
+          </div>
+
+          <div class="creator-grid-2">
+            <div class="c-field">
+              <label for="ed-data">Data (a partir de 2026)</label>
+              <input id="ed-data" type="date" min="2026-01-01" required />
+            </div>
+
+            <div class="c-field">
+              <label for="ed-hora-h">Horário (Hora / Min)</label>
+              <div class="time-select-row">
+                <select id="ed-hora-h" aria-label="Hora"></select>
+                <span class="time-colon" aria-hidden="true">:</span>
+                <select id="ed-hora-m" aria-label="Minuto"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="creator-grid-2">
+            <div class="c-field">
+              <label for="ed-cidade">Cidade</label>
+              <input id="ed-cidade" type="text" placeholder="Ex: São Paulo - SP" />
+            </div>
+            <div class="c-field">
+              <label for="ed-bairro">Bairro</label>
+              <input id="ed-bairro" type="text" placeholder="Ex: Centro" />
+            </div>
+          </div>
+
+          <div class="creator-grid-2">
+            <div class="c-field">
+              <label for="ed-rua">Rua / Avenida</label>
+              <input id="ed-rua" type="text" placeholder="Nome da rua ou avenida" />
+            </div>
+            <div class="c-field">
+              <label for="ed-numero">Número</label>
+              <input id="ed-numero" type="text" placeholder="Ex: 120" />
+            </div>
+          </div>
+
+          <div class="c-field">
+            <label for="ed-wa-pais">WhatsApp dos Pais (com DDD)</label>
+            <input id="ed-wa-pais" type="tel" placeholder="Ex: 11999999999" />
+          </div>
+
+          <div class="c-field">
+            <label for="ed-wa-rodape">Meu WhatsApp do rodapé (com DDD)</label>
+            <input id="ed-wa-rodape" type="tel" placeholder="Ex: 11999999999" />
+          </div>
+
+          <div class="c-field">
+            <label>Fotos do Ultrassom (até 3 fotos)</label>
+            <div id="admin-ultrasound-list" class="admin-ultrasound-list"></div>
+          </div>
+
+          <p id="admin-edit-status" class="modal-error" role="status"></p>
+
+          <button id="btn-save-admin-changes" class="btn-admin-primary" type="submit">
+            Salvar e Atualizar Convite
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Camadas de celebração sempre no topo da pilha (por cima de todos os cartões) -->
+    <div id="team-balloons-layer" class="team-balloons-layer" aria-hidden="true"></div>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <script>
+      /* =====================================================================
+         CONFIGURAÇÃO PADRÃO DO CONVITE (SEM NÚMEROS OU ENDEREÇOS FALSOS)
+         ===================================================================== */
+      const DEFAULT_CONFIG = {
+        nomesCurtos: 'Ana & Lucas',
+        tituloConvite: 'Chá Revelação da Ana & do Lucas',
+        subtituloAbertura: 'Venha descobrir esse grande segredo com a gente!',
+        fraseTopo:
+          'Prepare o coração e a torcida! Vamos celebrar juntos a chegada do nosso maior amor.',
+        dataEventoISO: '2026-12-20T16:00',
+        dataTexto: 'Domingo, 20 de Dezembro de 2026',
+        horarioTexto: 'Às 16h00',
+        cidade: '',
+        bairro: '',
+        rua: '',
+        numero: '',
+        enderecoCompleto: '',
+        frasePresente:
+          'Sua presença é o nosso maior presente! Caso queira nos presentear, a escolha do presente é totalmente livre.',
+        chavePix: '',
+        pixLocked: false,
+        whatsappPais: '',
+        suaMarca: 'Theo Convites',
+        whatsappVendas: '',
+        mensagemVendas: 'Olá! Vi o convite interativo de Chá Revelação e quero encomendar o meu!',
+        fotoCasalUrl: '/src/assets/images/casal_cha_revelacao_1796153494996.jpg',
+        ultrassomFotos: [
+          '/src/assets/images/ultrassom_bebe_1796155092303.jpg',
+          '',
+          ''
+        ]
+      };
+
+      (async function () {
+        const params = new URLSearchParams(window.location.search);
+        const guestInviteId = (params.get('c') || '').trim();
+        const DRAFT_KEY = 'cha_revelacao_admin_draft_v3';
+        const PALPITE_KEY = 'cha_revelacao_palpite_' + (guestInviteId || 'local');
+        const PIX_LOCAL_KEY = 'cha_revelacao_pix_' + (guestInviteId || 'local');
+
+        let activeConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        let inviteNotFound = false;
+        let adminToken = '';
+        let selectedTeam = '';
+        let countdownInterval = null;
+        let activeUltrasoundUploadSlot = 0;
+
+        function normalizeUltrasoundArray(cfg) {
+          if (Array.isArray(cfg.ultrassomFotos)) {
+            return [
+              cfg.ultrassomFotos[0] || '',
+              cfg.ultrassomFotos[1] || '',
+              cfg.ultrassomFotos[2] || ''
+            ];
+          }
+          if (cfg.ultrassomUrl) {
+            return [cfg.ultrassomUrl, '', ''];
+          }
+          return [DEFAULT_CONFIG.ultrassomFotos[0], '', ''];
+        }
+
+        if (guestInviteId) {
+          try {
+            const response = await fetch('/api/invites/' + encodeURIComponent(guestInviteId));
+            if (response.ok) {
+              const data = await response.json();
+              if (data && data.invite) {
+                const inv = data.invite;
+                activeConfig = Object.assign({}, activeConfig, inv);
+                if (Array.isArray(inv.galeriaFotos) && inv.galeriaFotos.length > 0) {
+                  activeConfig.ultrassomFotos = [
+                    (inv.galeriaFotos[0] && inv.galeriaFotos[0].imageUrl) || '',
+                    (inv.galeriaFotos[1] && inv.galeriaFotos[1].imageUrl) || '',
+                    (inv.galeriaFotos[2] && inv.galeriaFotos[2].imageUrl) || ''
+                  ];
+                }
+              }
+            } else {
+              inviteNotFound = true;
+            }
+          } catch (e) {
+            inviteNotFound = true;
+          }
+        } else {
+          try {
+            const savedDraft = localStorage.getItem(DRAFT_KEY);
+            if (savedDraft) {
+              const parsed = JSON.parse(savedDraft);
+              if (parsed && typeof parsed === 'object') {
+                activeConfig = Object.assign({}, activeConfig, parsed);
+              }
+            }
+          } catch (e) {}
+        }
+
+        function saveLocalDraft() {
+          if (guestInviteId) return;
+          try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(activeConfig));
+          } catch (e) {}
+        }
+
+        /* -------------------------------------------------------------------
+           MOTOR DE CONFETES NO CANVAS
+           ------------------------------------------------------------------- */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        const reduceMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let confettiRafId = null;
+
+        function resizeCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = window.innerWidth * dpr;
+          canvas.height = window.innerHeight * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        function launchConfetti(colors, durationMs, originYRatio, fullScreenRise) {
+          if (!ctx) return;
+          if (!fullScreenRise && reduceMotion) return;
+          if (confettiRafId) {
+            cancelAnimationFrame(confettiRafId);
+            confettiRafId = null;
+          }
+
+          const width = window.innerWidth;
+          const height = window.innerHeight;
+          const pieces = [];
+          const count = fullScreenRise ? 140 : 80;
+          const startTime = performance.now();
+          const yStart = fullScreenRise ? height * 0.96 : height * (originYRatio || 0.65);
+
+          for (let i = 0; i < count; i++) {
+            const angle = -Math.PI / 2 + (Math.random() - 0.5) * (fullScreenRise ? 1.15 : 1.5);
+            const speed = fullScreenRise ? 12 + Math.random() * 14 : 6.5 + Math.random() * 10.5;
+            pieces.push({
+              x: fullScreenRise ? width * (0.04 + Math.random() * 0.92) : width * (0.2 + Math.random() * 0.6),
+              y: fullScreenRise ? yStart + Math.random() * 40 : yStart,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - (fullScreenRise ? 4 : 2),
+              w: (fullScreenRise ? 9 : 7) + Math.random() * 7,
+              h: (fullScreenRise ? 6 : 5) + Math.random() * 6,
+              rot: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 0.26,
+              color: colors[Math.floor(Math.random() * colors.length)]
+            });
+          }
+
+          function step(now) {
+            const elapsed = now - startTime;
+            if (elapsed >= durationMs) {
+              ctx.clearRect(0, 0, width, height);
+              confettiRafId = null;
+              return;
+            }
+            const fade = elapsed > durationMs - 450 ? Math.max(0, (durationMs - elapsed) / 450) : 1;
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < pieces.length; i++) {
+              const p = pieces[i];
+              p.vy += 0.27;
+              p.vx *= 0.985;
+              p.x += p.vx;
+              p.y += p.vy;
+              p.rot += p.vRot;
+
+              ctx.save();
+              ctx.globalAlpha = fade;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            }
+            confettiRafId = requestAnimationFrame(step);
+          }
+
+          confettiRafId = requestAnimationFrame(step);
+        }
+
+        /* -------------------------------------------------------------------
+           RENDERIZAÇÃO DO CONVITE
+           ------------------------------------------------------------------- */
+        const fallbackPhotoSvg =
+          'data:image/svg+xml;utf8,' +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">' +
+              '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#4facfe"/><stop offset="100%" stop-color="#ff758c"/>' +
+              '</linearGradient></defs>' +
+              '<rect width="240" height="180" fill="url(#g)"/>' +
+              '<circle cx="120" cy="90" r="36" fill="#ffffff" opacity="0.85"/>' +
+              '</svg>'
+          );
+
+        function pad2(n) {
+          return String(n).padStart(2, '0');
+        }
+
+        function startCountdown() {
+          if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+          }
+
+          const container = document.getElementById('countdown-boxes');
+          const targetTs = new Date(activeConfig.dataEventoISO).getTime();
+
+          function renderDigits() {
+            container.innerHTML =
+              '<div class="cd-box blue"><span id="cd-days" class="cd-num">00</span><span class="cd-label">Dias</span></div>' +
+              '<div class="cd-box pink"><span id="cd-hours" class="cd-num">00</span><span class="cd-label">Horas</span></div>' +
+              '<div class="cd-box gold"><span id="cd-minutes" class="cd-num">00</span><span class="cd-label">Minutos</span></div>' +
+              '<div class="cd-box blue"><span id="cd-seconds" class="cd-num">00</span><span class="cd-label">Segundos</span></div>';
+          }
+
+          function tick() {
+            const diff = targetTs - Date.now();
+            if (!activeConfig.dataEventoISO || isNaN(targetTs)) {
+              container.innerHTML =
+                '<div class="countdown-finished">Data da revelação a definir</div>';
+              return false;
+            }
+            if (diff <= 0) {
+              container.innerHTML =
+                '<div class="countdown-finished">Chegou o grande dia da revelação!</div>';
+              return false;
+            }
+            const elDays = document.getElementById('cd-days');
+            const elHours = document.getElementById('cd-hours');
+            const elMinutes = document.getElementById('cd-minutes');
+            const elSeconds = document.getElementById('cd-seconds');
+            if (!elDays) return false;
+
+            elDays.textContent = pad2(Math.floor(diff / (1000 * 60 * 60 * 24)));
+            elHours.textContent = pad2(Math.floor((diff / (1000 * 60 * 60)) % 24));
+            elMinutes.textContent = pad2(Math.floor((diff / (1000 * 60)) % 60));
+            elSeconds.textContent = pad2(Math.floor((diff / 1000) % 60));
+            return true;
+          }
+
+          renderDigits();
+          if (tick()) {
+            countdownInterval = setInterval(function () {
+              if (!tick()) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+              }
+            }, 1000);
+          }
+        }
+
+        function renderPixSection() {
+          const setupBox = document.getElementById('pix-setup-box');
+          const copyBtn = document.getElementById('btn-copy-pix');
+          const pixFeedback = document.getElementById('pix-feedback');
+
+          let localSavedPix = '';
+          try {
+            localSavedPix = localStorage.getItem(PIX_LOCAL_KEY) || '';
+          } catch (e) {}
+
+          if (!activeConfig.chavePix && localSavedPix && !guestInviteId) {
+            activeConfig.chavePix = localSavedPix;
+            activeConfig.pixLocked = true;
+          }
+
+          const hasSavedPix = Boolean(activeConfig.chavePix && activeConfig.chavePix.trim());
+
+          if (hasSavedPix) {
+            setupBox.classList.add('is-hidden');
+            copyBtn.classList.remove('is-hidden');
+          } else {
+            setupBox.classList.remove('is-hidden');
+            copyBtn.classList.add('is-hidden');
+          }
+          pixFeedback.textContent = '';
+          pixFeedback.className = 'pix-feedback';
+        }
+
+        function formatWhatsappNumber(raw) {
+          const digits = String(raw || '').replace(/\D/g, '');
+          if (!digits) return '';
+          if (digits.length === 10 || digits.length === 11) {
+            return '55' + digits;
+          }
+          return digits;
+        }
+
+        activeConfig.ultrassomFotos = normalizeUltrasoundArray(activeConfig);
+
+        function updateUltrasoundButtonVisibility() {
+          const uploadBtns = document.querySelectorAll('.btn-ultrasound-upload');
+          uploadBtns.forEach(function (btn) {
+            if (adminToken) {
+              btn.classList.remove('is-hidden');
+            } else {
+              btn.classList.add('is-hidden');
+            }
+          });
+        }
+
+        function buildFullAddress(rua, numero, bairro, cidade) {
+          const streetPart = [rua, numero].filter(Boolean).join(', ');
+          const segments = [streetPart, bairro, cidade].filter(Boolean);
+          return segments.join(' · ');
+        }
+
+        function renderUltrasoundCarousel() {
+          const carousel = document.getElementById('ultrasound-carousel');
+          const dotsWrap = document.getElementById('ultrasound-dots');
+          const photos = normalizeUltrasoundArray(activeConfig);
+          activeConfig.ultrassomFotos = photos;
+
+          carousel.innerHTML = '';
+          dotsWrap.innerHTML = '';
+
+          photos.forEach(function (photoUrl, idx) {
+            const slide = document.createElement('div');
+            slide.className = 'ultrasound-slide';
+
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'ultrasound-photo-trigger' + (photoUrl ? '' : ' is-empty');
+            trigger.setAttribute(
+              'aria-label',
+              photoUrl ? 'Ampliar Ultrassom ' + (idx + 1) : 'Espaço para Ultrassom ' + (idx + 1)
+            );
+
+            if (photoUrl) {
+              const img = document.createElement('img');
+              img.className = 'ultrasound-photo';
+              img.src = photoUrl;
+              img.alt = 'Foto do ultrassom ' + (idx + 1) + ' do bebê';
+              img.setAttribute('referrerpolicy', 'no-referrer');
+              img.addEventListener('error', function () {
+                if (img.src !== fallbackPhotoSvg) img.src = fallbackPhotoSvg;
+              });
+              trigger.appendChild(img);
+              trigger.addEventListener('click', function () {
+                openLightbox(img.src, 'Ultrassom ' + (idx + 1));
+              });
+            } else {
+              const placeholder = document.createElement('div');
+              placeholder.className = 'ultrasound-placeholder';
+              placeholder.innerHTML =
+                '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                '<rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/>' +
+                '<circle cx="8.5" cy="10.5" r="1.5" fill="currentColor"/>' +
+                '<path d="M5 17L10 12L13.5 15.5L16 13L19 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '</svg>' +
+                '<span>Ultrassom ' +
+                (idx + 1) +
+                '</span>';
+              trigger.appendChild(placeholder);
+            }
+
+            const bar = document.createElement('div');
+            bar.className = 'ultrasound-bar';
+
+            const caption = document.createElement('span');
+            caption.className = 'ultrasound-caption';
+            caption.textContent = 'Ultrassom ' + (idx + 1);
+
+            const actions = document.createElement('div');
+            actions.className = 'ultrasound-actions';
+
+            if (photoUrl) {
+              const zoomBtn = document.createElement('button');
+              zoomBtn.type = 'button';
+              zoomBtn.className = 'btn-ultrasound-zoom';
+              zoomBtn.textContent = 'Ampliar';
+              zoomBtn.addEventListener('click', function () {
+                openLightbox(photoUrl, 'Ultrassom ' + (idx + 1));
+              });
+              actions.appendChild(zoomBtn);
+            }
+
+            const uploadBtn = document.createElement('button');
+            uploadBtn.type = 'button';
+            uploadBtn.className = 'btn-ultrasound-upload' + (adminToken ? '' : ' is-hidden');
+            uploadBtn.innerHTML =
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M23 19C23 20.1 22.1 21 21 21H3C1.9 21 1 20.1 1 19V8C1 6.9 1.9 6 3 6H7L9 3H15L17 6H21C22.1 6 23 6.9 23 8V19Z" stroke="currentColor" stroke-width="2"/>' +
+              '<circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2"/>' +
+              '</svg>' +
+              '<span>' +
+              (photoUrl ? 'Trocar foto' : 'Escolher foto') +
+              '</span>';
+            uploadBtn.addEventListener('click', function () {
+              activeUltrasoundUploadSlot = idx;
+              ultrasoundInput.click();
+            });
+            actions.appendChild(uploadBtn);
+
+            bar.appendChild(caption);
+            bar.appendChild(actions);
+            slide.appendChild(trigger);
+            slide.appendChild(bar);
+            carousel.appendChild(slide);
+
+            const dotBtn = document.createElement('button');
+            dotBtn.type = 'button';
+            dotBtn.className = 'ultrasound-dot-btn' + (idx === 0 ? ' is-active' : '');
+            dotBtn.textContent = String(idx + 1);
+            dotBtn.setAttribute('aria-label', 'Ver ultrassom ' + (idx + 1));
+            dotBtn.addEventListener('click', function () {
+              carousel.scrollTo({
+                left: idx * (carousel.clientWidth + 12),
+                behavior: 'smooth'
+              });
+            });
+            dotsWrap.appendChild(dotBtn);
+          });
+
+          carousel.onscroll = function () {
+            const slideWidth = carousel.clientWidth + 12;
+            if (!slideWidth) return;
+            const currentIdx = Math.round(carousel.scrollLeft / slideWidth);
+            const allDots = dotsWrap.querySelectorAll('.ultrasound-dot-btn');
+            allDots.forEach(function (dot, i) {
+              dot.classList.toggle('is-active', i === currentIdx);
+            });
+          };
+        }
+
+        function renderInvite() {
+          const displayTitle =
+            activeConfig.tituloConvite ||
+            (activeConfig.nomesCurtos ? 'Chá Revelação · ' + activeConfig.nomesCurtos : 'Chá Revelação');
+          document.title = displayTitle;
+          document.getElementById('parents-title').textContent = displayTitle;
+          document.getElementById('splash-subtitle').textContent =
+            activeConfig.subtituloAbertura || 'Venha descobrir esse grande segredo com a gente!';
+          document.getElementById('hero-lead').textContent = activeConfig.fraseTopo || '';
+
+          const coupleImg = document.getElementById('couple-photo-img');
+          coupleImg.onerror = function () {
+            if (coupleImg.src !== fallbackPhotoSvg) coupleImg.src = fallbackPhotoSvg;
+          };
+          coupleImg.src = activeConfig.fotoCasalUrl || fallbackPhotoSvg;
+
+          const computedAddr = buildFullAddress(
+            activeConfig.rua,
+            activeConfig.numero,
+            activeConfig.bairro,
+            activeConfig.cidade
+          );
+          if (computedAddr) {
+            activeConfig.enderecoCompleto = computedAddr;
+          }
+
+          document.getElementById('event-date').textContent =
+            activeConfig.dataTexto || 'Data a definir';
+          document.getElementById('event-time').textContent =
+            activeConfig.horarioTexto || 'Horário a definir';
+          document.getElementById('event-address').textContent =
+            activeConfig.enderecoCompleto || 'Endereço a definir';
+
+          document.getElementById('gift-free-note').textContent =
+            activeConfig.frasePresente ||
+            'Sua presença é o nosso maior presente! Caso queira nos presentear, a escolha do presente é totalmente livre.';
+
+          document.getElementById('map-notice').textContent = '';
+
+          // Rodapé clicável com WhatsApp formatado
+          const brandName = activeConfig.suaMarca || 'Theo Convites';
+          document.getElementById('viral-brand').textContent = brandName;
+          const viralLink = document.getElementById('viral-link');
+          const salesDigits = formatWhatsappNumber(activeConfig.whatsappVendas);
+          if (salesDigits) {
+            viralLink.href =
+              'https://wa.me/' +
+              salesDigits +
+              '?text=' +
+              encodeURIComponent(
+                activeConfig.mensagemVendas ||
+                  'Olá! Vi o convite interativo de Chá Revelação e quero encomendar o meu!'
+              );
+          } else {
+            viralLink.href = 'https://wa.me/';
+          }
+
+          startCountdown();
+          renderPixSection();
+          renderUltrasoundCarousel();
+          updateUltrasoundButtonVisibility();
+        }
+
+        /* -------------------------------------------------------------------
+           UPLOAD DE FOTOS DA GALERIA (CABEÇALHO DOS PAIS + 3 ULTRASSONS)
+           ------------------------------------------------------------------- */
+        function compressImageFile(file, maxSide) {
+          return new Promise(function (resolve, reject) {
+            const reader = new FileReader();
+            reader.onerror = reject;
+            reader.onload = function (ev) {
+              const img = new Image();
+              img.onerror = reject;
+              img.onload = function () {
+                const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const w = Math.round(img.width * ratio);
+                const h = Math.round(img.height * ratio);
+                const offscreen = document.createElement('canvas');
+                offscreen.width = w;
+                offscreen.height = h;
+                const octx = offscreen.getContext('2d');
+                octx.drawImage(img, 0, 0, w, h);
+                resolve(offscreen.toDataURL('image/jpeg', 0.78));
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        const btnCouplePhoto = document.getElementById('btn-couple-photo');
+        const couplePhotoInput = document.getElementById('couple-photo-input');
+
+        btnCouplePhoto.addEventListener('click', function () {
+          couplePhotoInput.click();
+        });
+
+        couplePhotoInput.addEventListener('change', async function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const compressed = await compressImageFile(file, 850);
+            activeConfig.fotoCasalUrl = compressed;
+            saveLocalDraft();
+            renderInvite();
+            launchConfetti(['#4facfe', '#ff758c', '#ffbe0b'], 1400, 0.35);
+          } catch (err) {}
+          couplePhotoInput.value = '';
+        });
+
+        // Seção da mini galeria de 3 fotos de Ultrassom
+        const ultrasoundInput = document.getElementById('ultrasound-photo-input');
+
+        ultrasoundInput.addEventListener('change', async function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const compressed = await compressImageFile(file, 900);
+            const photos = normalizeUltrasoundArray(activeConfig);
+            photos[activeUltrasoundUploadSlot] = compressed;
+            activeConfig.ultrassomFotos = photos;
+            saveLocalDraft();
+            renderUltrasoundCarousel();
+            if (typeof renderAdminUltrasoundList === 'function') {
+              renderAdminUltrasoundList();
+            }
+            launchConfetti(['#4facfe', '#ff758c', '#ffbe0b'], 1400, 0.55);
+          } catch (err) {}
+          ultrasoundInput.value = '';
+        });
+
+        /* -------------------------------------------------------------------
+           LIGHTBOX DO ULTRASSOM
+           ------------------------------------------------------------------- */
+        const lightboxModal = document.getElementById('lightbox-modal');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxClose = document.getElementById('lightbox-close');
+
+        function openLightbox(src, title) {
+          if (!src) return;
+          lightboxImg.src = src;
+          lightboxImg.alt = title || 'Ultrassom do bebê ampliado';
+          const titleEl = lightboxModal.querySelector('.ultrasound-caption');
+          if (titleEl) titleEl.textContent = title || 'Ultrassom do Bebê';
+          lightboxModal.classList.add('is-open');
+        }
+
+        function closeLightbox() {
+          lightboxModal.classList.remove('is-open');
+        }
+
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightboxModal.addEventListener('click', function (e) {
+          if (e.target === lightboxModal) closeLightbox();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeLightbox();
+        });
+
+        /* -------------------------------------------------------------------
+           1. TELA DE ABERTURA (SPLASH SCREEN)
+           ------------------------------------------------------------------- */
+        const splashEl = document.getElementById('splash-screen');
+        const splashBalloons = document.getElementById('splash-balloons-layer');
+        const mainContent = document.getElementById('main-content');
+        const btnOpenInvite = document.getElementById('btn-open-invite');
+
+        if (inviteNotFound) {
+          splashEl.classList.add('is-closed');
+          document.body.classList.remove('splash-locked');
+          mainContent.classList.add('is-visible');
+          mainContent.setAttribute('aria-hidden', 'false');
+          document.getElementById('invite-layout').classList.add('is-hidden');
+          document.getElementById('not-found-card').classList.remove('is-hidden');
+          return;
+        }
+
+        renderInvite();
+
+        btnOpenInvite.addEventListener('click', function () {
+          splashEl.classList.add('is-closed');
+          document.body.classList.remove('splash-locked');
+          mainContent.classList.add('is-visible');
+          mainContent.setAttribute('aria-hidden', 'false');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+
+          setTimeout(function () {
+            splashBalloons.classList.add('is-removed');
+          }, 600);
+
+          launchConfetti(['#4facfe', '#70c1ff', '#ff758c', '#ff8fb1', '#ffbe0b', '#ffd166'], 2500, 0.65);
+        });
+
+        /* -------------------------------------------------------------------
+           BOTÃO DO MAPA (ABRE GOOGLE MAPS AUTOMATICAMENTE PELO ENDEREÇO)
+           ------------------------------------------------------------------- */
+        document.getElementById('btn-map').addEventListener('click', function () {
+          const mapNotice = document.getElementById('map-notice');
+          const addr = (activeConfig.enderecoCompleto || '').trim();
+          if (!addr) {
+            mapNotice.textContent = 'Adicione o endereço no painel Admin para abrir no mapa.';
+            return;
+          }
+          mapNotice.textContent = '';
+          launchConfetti(['#4facfe', '#70c1ff', '#ffd166'], 1300, 0.65);
+
+          const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr);
+          const a = document.createElement('a');
+          a.href = mapsUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+
+        /* -------------------------------------------------------------------
+           5. BRINCADEIRA DO PALPITE (CONFETES AZUIS / ROSAS)
+           ------------------------------------------------------------------- */
+        const btnBoy = document.getElementById('btn-boy');
+        const btnGirl = document.getElementById('btn-girl');
+        const voteStatus = document.getElementById('vote-status');
+        const rsvpError = document.getElementById('rsvp-error');
+
+        const teamBalloonsLayer = document.getElementById('team-balloons-layer');
+
+        function launchTeamBalloons(teamType) {
+          if (!teamBalloonsLayer) return;
+
+          const bluePalette = [
+            { body: '#0D6EFD', knot: '#084298', shine: '#9EC5FE' },
+            { body: '#157BE6', knot: '#0A58CA', shine: '#BDE0FE' },
+            { body: '#2979FF', knot: '#1565C0', shine: '#A6C8FF' },
+            { body: '#38B6FF', knot: '#0288D1', shine: '#D4F0FF' }
+          ];
+          const pinkPalette = [
+            { body: '#E6396B', knot: '#A61B44', shine: '#FFC2D4' },
+            { body: '#FF2E6E', knot: '#C2185B', shine: '#FFB8CE' },
+            { body: '#FF4D88', knot: '#D81B60', shine: '#FFD1E0' },
+            { body: '#FF7597', knot: '#E6396B', shine: '#FFE3EB' }
+          ];
+          const palette = teamType === 'boy' ? bluePalette : pinkPalette;
+          const total = 24;
+
+          for (let i = 0; i < total; i++) {
+            const c = palette[i % palette.length];
+            const size = 46 + Math.round(Math.random() * 24);
+            const lane = (i / total) * 86 + 3;
+            const leftPct = Math.min(91, Math.max(2, lane + (Math.random() - 0.5) * 8));
+            const durMs = 2300 + Math.round(Math.random() * 1100);
+            const delayMs = i < 8 ? Math.round(Math.random() * 140) : 140 + Math.round(Math.random() * 560);
+            const swayMid = (Math.random() - 0.5) * 44;
+            const swayEnd = (Math.random() - 0.5) * 56;
+            const rotStart = (Math.random() - 0.5) * 14;
+            const rotMid = -rotStart;
+            const rotEnd = (Math.random() - 0.5) * 12;
+
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 60 86');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('class', 'team-balloon');
+            svg.style.left = leftPct.toFixed(1) + '%';
+            svg.style.width = size + 'px';
+            svg.style.height = Math.round(size * 1.43) + 'px';
+            svg.style.setProperty('--dur', durMs + 'ms');
+            svg.style.setProperty('--delay', delayMs + 'ms');
+            svg.style.setProperty('--sway-mid', swayMid.toFixed(0) + 'px');
+            svg.style.setProperty('--sway-end', swayEnd.toFixed(0) + 'px');
+            svg.style.setProperty('--rot-start', rotStart.toFixed(1) + 'deg');
+            svg.style.setProperty('--rot-mid', rotMid.toFixed(1) + 'deg');
+            svg.style.setProperty('--rot-end', rotEnd.toFixed(1) + 'deg');
+
+            svg.innerHTML =
+              '<ellipse cx="30" cy="30" rx="23" ry="27" fill="' + c.body + '" stroke="rgba(255,255,255,0.75)" stroke-width="1.5" />' +
+              '<ellipse cx="22" cy="20" rx="5.5" ry="9.5" transform="rotate(-18 22 20)" fill="' + c.shine + '" opacity="0.72" />' +
+              '<polygon points="26,57 34,57 30,62" fill="' + c.knot + '" />' +
+              '<path d="M30 62 Q34 73 28 85" stroke="rgba(31,36,58,0.42)" stroke-width="1.8" stroke-linecap="round" />';
+
+            teamBalloonsLayer.appendChild(svg);
+
+            const cleanupMs = durMs + delayMs + 200;
+            const removeNode = function () {
+              if (svg.parentNode) svg.parentNode.removeChild(svg);
+            };
+            svg.addEventListener('animationend', removeNode, { once: true });
+            setTimeout(removeNode, cleanupMs);
+          }
+        }
+
+        function selectTeam(team, triggerConfetti) {
+          selectedTeam = team;
+          try {
+            localStorage.setItem(PALPITE_KEY, team);
+          } catch (e) {}
+
+          const isBoy = team.indexOf('Menino') !== -1;
+          btnBoy.classList.toggle('is-selected', isBoy);
+          btnGirl.classList.toggle('is-selected', !isBoy);
+          btnBoy.setAttribute('aria-pressed', String(isBoy));
+          btnGirl.setAttribute('aria-pressed', String(!isBoy));
+
+          voteStatus.classList.remove('pop-boy', 'pop-girl');
+          void voteStatus.offsetWidth;
+          voteStatus.classList.add(isBoy ? 'pop-boy' : 'pop-girl');
+          voteStatus.textContent = isBoy
+            ? 'Show! Você entrou para o Time Menino 🩵!'
+            : 'Eba! Você entrou para o Time Menina 🩷!';
+
+          if (rsvpError.textContent.indexOf('palpite') !== -1) {
+            rsvpError.textContent = '';
+          }
+
+          if (triggerConfetti) {
+            if (isBoy) {
+              launchTeamBalloons('boy');
+              launchConfetti(['#0d6efd', '#157be6', '#38b6ff', '#70c1ff', '#ffffff'], 2700, 0.96, true);
+            } else {
+              launchTeamBalloons('girl');
+              launchConfetti(['#e6396b', '#ff2e6e', '#ff5c8a', '#ff8fb1', '#ffffff'], 2700, 0.96, true);
+            }
+          }
+        }
+
+        btnBoy.addEventListener('click', function () {
+          selectTeam(btnBoy.dataset.team, true);
+        });
+
+        btnGirl.addEventListener('click', function () {
+          selectTeam(btnGirl.dataset.team, true);
+        });
+
+        try {
+          const previousVote = localStorage.getItem(PALPITE_KEY);
+          if (previousVote === btnBoy.dataset.team || previousVote === btnGirl.dataset.team) {
+            selectTeam(previousVote, false);
+          }
+        } catch (e) {}
+
+        /* -------------------------------------------------------------------
+           6. REGRA DA ÁREA DO PIX (PAIS SALVAM UMA VEZ -> FECHA -> SÓ COPIAR)
+           ------------------------------------------------------------------- */
+        const pixInputField = document.getElementById('pix-input-field');
+        const btnSavePix = document.getElementById('btn-save-pix');
+        const btnCopyPix = document.getElementById('btn-copy-pix');
+        const pixFeedback = document.getElementById('pix-feedback');
+
+        btnSavePix.addEventListener('click', async function () {
+          const key = pixInputField.value.trim();
+          if (!key) {
+            pixFeedback.textContent = 'Digite uma chave Pix antes de salvar.';
+            pixFeedback.className = 'pix-feedback is-error';
+            pixInputField.focus();
+            return;
+          }
+
+          if (guestInviteId) {
+            btnSavePix.disabled = true;
+            btnSavePix.textContent = 'Salvando...';
+            try {
+              const res = await fetch('/api/invites/' + encodeURIComponent(guestInviteId) + '/pix', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chavePix: key })
+              });
+              const data = await res.json();
+              if (!res.ok) {
+                pixFeedback.textContent = (data && data.error) || 'Não foi possível salvar a chave Pix.';
+                pixFeedback.className = 'pix-feedback is-error';
+                btnSavePix.disabled = false;
+                btnSavePix.textContent = 'Salvar Chave Pix';
+                return;
+              }
+            } catch (err) {
+              pixFeedback.textContent = 'Erro de conexão ao salvar a chave Pix.';
+              pixFeedback.className = 'pix-feedback is-error';
+              btnSavePix.disabled = false;
+              btnSavePix.textContent = 'Salvar Chave Pix';
+              return;
+            }
+          } else {
+            try {
+              localStorage.setItem(PIX_LOCAL_KEY, key);
+            } catch (e) {}
+          }
+
+          activeConfig.chavePix = key;
+          activeConfig.pixLocked = true;
+          renderPixSection();
+
+          pixFeedback.textContent = 'Chave Pix salva! Agora os convidados já podem copiar.';
+          pixFeedback.className = 'pix-feedback is-success';
+          launchConfetti(['#ffbe0b', '#4facfe', '#ff758c'], 1500, 0.65);
+        });
+
+        function legacyCopy(text) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+          } catch (e) {}
+          document.body.removeChild(ta);
+        }
+
+        function onPixCopied() {
+          pixFeedback.textContent = 'Chave Pix copiada!';
+          pixFeedback.className = 'pix-feedback is-success';
+          launchConfetti(['#ffbe0b', '#ffd166', '#4facfe', '#ff758c'], 1500, 0.65);
+          setTimeout(function () {
+            if (pixFeedback.textContent === 'Chave Pix copiada!') {
+              pixFeedback.textContent = '';
+            }
+          }, 3200);
+        }
+
+        btnCopyPix.addEventListener('click', function () {
+          const textToCopy = activeConfig.chavePix || '';
+          if (!textToCopy) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard
+              .writeText(textToCopy)
+              .then(onPixCopied)
+              .catch(function () {
+                legacyCopy(textToCopy);
+                onPixCopied();
+              });
+          } else {
+            legacyCopy(textToCopy);
+            onPixCopied();
+          }
+        });
+
+        /* -------------------------------------------------------------------
+           7. CONFIRMAÇÃO DE PRESENÇA NO WHATSAPP
+           ------------------------------------------------------------------- */
+        const guestNameInput = document.getElementById('guest-name');
+        const btnWhatsapp = document.getElementById('btn-whatsapp');
+
+        guestNameInput.addEventListener('input', function () {
+          if (rsvpError.textContent) rsvpError.textContent = '';
+        });
+
+        btnWhatsapp.addEventListener('click', function () {
+          const guestName = guestNameInput.value.trim();
+
+          if (!guestName) {
+            rsvpError.textContent = 'Por favor, digite seu nome antes de confirmar.';
+            guestNameInput.focus();
+            return;
+          }
+
+          if (!selectedTeam) {
+            rsvpError.textContent = 'Escolha também o seu palpite (Menino ou Menina) acima!';
+            document.getElementById('vote-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
+          const phoneDigits = formatWhatsappNumber(activeConfig.whatsappPais);
+          if (!phoneDigits) {
+            rsvpError.textContent = 'O WhatsApp dos pais ainda não foi configurado no painel Admin.';
+            return;
+          }
+
+          rsvpError.textContent = '';
+          launchConfetti(['#1ea853', '#4facfe', '#ff758c', '#ffbe0b'], 1500, 0.7);
+
+          const text =
+            'Olá! Aqui é ' +
+            guestName +
+            '. Confirmo minha presença no Chá Revelação e meu palpite é: ' +
+            selectedTeam +
+            '!';
+
+          const waUrl = 'https://wa.me/' + phoneDigits + '?text=' + encodeURIComponent(text);
+
+          const anchor = document.createElement('a');
+          anchor.href = waUrl;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener noreferrer';
+          document.body.appendChild(anchor);
+          anchor.click();
+          document.body.removeChild(anchor);
+        });
+
+        /* -------------------------------------------------------------------
+           BOTÃO SUTIL "ADMIN" NO TOPO + LOGIN (SEM MANTER CONECTADO) + EDIÇÃO
+           ------------------------------------------------------------------- */
+        const btnAdminTop = document.getElementById('btn-admin-top');
+        const loginBackdrop = document.getElementById('admin-login-backdrop');
+        const loginClose = document.getElementById('admin-login-close');
+        const loginForm = document.getElementById('admin-login-form');
+        const loginUser = document.getElementById('admin-login-user');
+        const loginPass = document.getElementById('admin-login-pass');
+        const loginError = document.getElementById('admin-login-error');
+
+        const editBackdrop = document.getElementById('admin-edit-backdrop');
+        const editClose = document.getElementById('admin-edit-close');
+        const editForm = document.getElementById('admin-edit-form');
+        const edNomes = document.getElementById('ed-nomes');
+        const edData = document.getElementById('ed-data');
+        const edHoraH = document.getElementById('ed-hora-h');
+        const edHoraM = document.getElementById('ed-hora-m');
+        const edCidade = document.getElementById('ed-cidade');
+        const edBairro = document.getElementById('ed-bairro');
+        const edRua = document.getElementById('ed-rua');
+        const edNumero = document.getElementById('ed-numero');
+        const edWaPais = document.getElementById('ed-wa-pais');
+        const edWaRodape = document.getElementById('ed-wa-rodape');
+        const adminUltrasoundList = document.getElementById('admin-ultrasound-list');
+        const editStatus = document.getElementById('admin-edit-status');
+
+        // Popular seletores simples de Hora (00..23) e Minuto (00..59)
+        for (let h = 0; h < 24; h++) {
+          const opt = document.createElement('option');
+          opt.value = pad2(h);
+          opt.textContent = pad2(h) + 'h';
+          edHoraH.appendChild(opt);
+        }
+        for (let m = 0; m < 60; m++) {
+          const opt = document.createElement('option');
+          opt.value = pad2(m);
+          opt.textContent = pad2(m) + 'm';
+          edHoraM.appendChild(opt);
+        }
+
+        // Permitir datas a partir de hoje em 2026 (ou 2026-01-01)
+        const nowLocal = new Date();
+        const todayIso =
+          nowLocal.getFullYear() +
+          '-' +
+          pad2(nowLocal.getMonth() + 1) +
+          '-' +
+          pad2(nowLocal.getDate());
+        edData.min = todayIso > '2026-01-01' ? todayIso : '2026-01-01';
+
+        function formatDatePtBr(dateStr) {
+          if (!dateStr) return 'Data a definir';
+          const parts = dateStr.split('-');
+          if (parts.length !== 3) return dateStr;
+          const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          if (isNaN(d.getTime())) return dateStr;
+          const formatted = d.toLocaleDateString('pt-BR', {
+            weekday: 'long',
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+          });
+          return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+        }
+
+        function formatTimePtBr(hh, mm) {
+          if (!hh || !mm) return 'Horário a definir';
+          return 'Às ' + hh + 'h' + mm;
+        }
+
+        function renderAdminUltrasoundList() {
+          const photos = normalizeUltrasoundArray(activeConfig);
+          adminUltrasoundList.innerHTML = '';
+
+          photos.forEach(function (url, idx) {
+            const row = document.createElement('div');
+            row.className = 'admin-ultrasound-row';
+
+            const thumb = document.createElement('img');
+            thumb.className = 'admin-ultrasound-thumb';
+            thumb.src = url || fallbackPhotoSvg;
+            thumb.alt = 'Ultrassom ' + (idx + 1);
+
+            const label = document.createElement('span');
+            label.className = 'admin-ultrasound-label';
+            label.textContent = 'Ultrassom ' + (idx + 1);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-admin-ultrasound';
+            btn.textContent = url ? 'Trocar foto' : 'Escolher foto';
+            btn.addEventListener('click', function () {
+              activeUltrasoundUploadSlot = idx;
+              ultrasoundInput.click();
+            });
+
+            row.appendChild(thumb);
+            row.appendChild(label);
+            row.appendChild(btn);
+            adminUltrasoundList.appendChild(row);
+          });
+        }
+
+        function openEditModal() {
+          const iso = activeConfig.dataEventoISO || '';
+          const isoParts = iso.split('T');
+          const timeParts = (isoParts[1] || '16:00').slice(0, 5).split(':');
+
+          edNomes.value = activeConfig.nomesCurtos || '';
+          edData.value = isoParts[0] || '';
+          edHoraH.value = pad2(Number(timeParts[0] || 16));
+          edHoraM.value = pad2(Number(timeParts[1] || 0));
+          edCidade.value = activeConfig.cidade || '';
+          edBairro.value = activeConfig.bairro || '';
+          edRua.value = activeConfig.rua || '';
+          edNumero.value = activeConfig.numero || '';
+          edWaPais.value = activeConfig.whatsappPais || '';
+          edWaRodape.value = activeConfig.whatsappVendas || '';
+          editStatus.textContent = '';
+
+          renderAdminUltrasoundList();
+          updateUltrasoundButtonVisibility();
+          editBackdrop.classList.add('is-open');
+        }
+
+        function closeEditModalAndLogout() {
+          editBackdrop.classList.remove('is-open');
+          adminToken = '';
+          updateUltrasoundButtonVisibility();
+        }
+
+        btnAdminTop.addEventListener('click', function () {
+          adminToken = '';
+          updateUltrasoundButtonVisibility();
+          loginError.textContent = '';
+          loginUser.value = '';
+          loginPass.value = '';
+          loginBackdrop.classList.add('is-open');
+          loginUser.focus();
+        });
+
+        loginClose.addEventListener('click', function () {
+          loginBackdrop.classList.remove('is-open');
+        });
+
+        loginBackdrop.addEventListener('click', function (e) {
+          if (e.target === loginBackdrop) loginBackdrop.classList.remove('is-open');
+        });
+
+        loginForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          loginError.textContent = '';
+
+          try {
+            const res = await fetch('/api/admin/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                login: loginUser.value.trim(),
+                password: loginPass.value
+              })
+            });
+            const data = await res.json();
+            if (!res.ok || !data || !data.token) {
+              loginError.textContent = (data && data.error) || 'Login ou senha incorretos.';
+              return;
+            }
+            adminToken = data.token;
+            loginBackdrop.classList.remove('is-open');
+            openEditModal();
+          } catch (err) {
+            loginError.textContent = 'Não foi possível validar o acesso agora.';
+          }
+        });
+
+        editClose.addEventListener('click', closeEditModalAndLogout);
+
+        editBackdrop.addEventListener('click', function (e) {
+          if (e.target === editBackdrop) closeEditModalAndLogout();
+        });
+
+        editForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          editStatus.textContent = '';
+
+          const nomes = edNomes.value.trim();
+          const dataVal = edData.value;
+          const hh = edHoraH.value || '16';
+          const mm = edHoraM.value || '00';
+          const horaVal = hh + ':' + mm;
+          const cidade = edCidade.value.trim();
+          const bairro = edBairro.value.trim();
+          const rua = edRua.value.trim();
+          const numero = edNumero.value.trim();
+          const enderecoCompleto = buildFullAddress(rua, numero, bairro, cidade);
+          const waPaisVal = edWaPais.value.replace(/\D/g, '');
+          const waRodapeVal = edWaRodape.value.replace(/\D/g, '');
+
+          activeConfig.nomesCurtos = nomes || 'Mamãe & Papai';
+          activeConfig.tituloConvite = 'Chá Revelação · ' + activeConfig.nomesCurtos;
+          activeConfig.dataEventoISO = dataVal ? dataVal + 'T' + horaVal : '';
+          activeConfig.dataTexto = formatDatePtBr(dataVal);
+          activeConfig.horarioTexto = formatTimePtBr(hh, mm);
+          activeConfig.cidade = cidade;
+          activeConfig.bairro = bairro;
+          activeConfig.rua = rua;
+          activeConfig.numero = numero;
+          activeConfig.enderecoCompleto = enderecoCompleto;
+          activeConfig.whatsappPais = waPaisVal;
+          activeConfig.whatsappVendas = waRodapeVal;
+
+          saveLocalDraft();
+          renderInvite();
+
+          if (guestInviteId && adminToken) {
+            try {
+              const photos = normalizeUltrasoundArray(activeConfig);
+              const res = await fetch('/api/invites/' + encodeURIComponent(guestInviteId), {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({
+                  nomesCurtos: activeConfig.nomesCurtos,
+                  tituloConvite: activeConfig.tituloConvite,
+                  dataEventoISO: activeConfig.dataEventoISO,
+                  dataTexto: activeConfig.dataTexto,
+                  horarioTexto: activeConfig.horarioTexto,
+                  cidade: activeConfig.cidade,
+                  bairro: activeConfig.bairro,
+                  rua: activeConfig.rua,
+                  numero: activeConfig.numero,
+                  enderecoCompleto: activeConfig.enderecoCompleto,
+                  whatsappPais: activeConfig.whatsappPais,
+                  whatsappVendas: activeConfig.whatsappVendas,
+                  fotoCasalUrl: activeConfig.fotoCasalUrl,
+                  galeriaFotos: photos.map(function (url, idx) {
+                    return {
+                      id: 'ultrassom-' + (idx + 1),
+                      label: 'Ultrassom ' + (idx + 1),
+                      caption: '',
+                      imageUrl: url,
+                      isUltrasound: true
+                    };
+                  })
+                })
+              });
+              if (!res.ok) {
+                editStatus.textContent = 'Erro ao salvar no servidor.';
+                return;
+              }
+            } catch (err) {
+              editStatus.textContent = 'Erro de conexão ao salvar.';
+              return;
+            }
+          }
+
+          closeEditModalAndLogout();
+          launchConfetti(['#4facfe', '#ff758c', '#ffbe0b'], 1500, 0.55);
+        });
+      })();
+    </script>
+  </body>
+</html>

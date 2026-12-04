@@ -1,0 +1,6 @@
+{
+  "name": "Convite Chá Revelação — Ana & Lucas",
+  "description": "Convite virtual interativo de luxo para Chá Revelação, otimizado para celular, com contagem regressiva, votação de palpite, Pix copia e cola e confirmação via WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
