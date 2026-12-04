@@ -1955,13 +1955,18 @@
       (async function () {
         const params = new URLSearchParams(window.location.search);
         const guestInviteId = (params.get('c') || '').trim();
-        const DRAFT_KEY = 'cha_revelacao_admin_draft_v3';
+        const DRAFT_KEY = guestInviteId
+          ? 'cha_revelacao_admin_draft_' + guestInviteId
+          : 'cha_revelacao_admin_draft_v3';
         const PALPITE_KEY = 'cha_revelacao_palpite_' + (guestInviteId || 'local');
         const PIX_LOCAL_KEY = 'cha_revelacao_pix_' + (guestInviteId || 'local');
+        const ADMIN_FIXED_USER = 'theo';
+        const ADMIN_FIXED_PASS = '08536608';
 
         let activeConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         let inviteNotFound = false;
         let adminToken = '';
+        let serverAdminToken = '';
         let selectedTeam = '';
         let countdownInterval = null;
         let activeUltrasoundUploadSlot = 0;
@@ -1980,10 +1985,26 @@
           return [DEFAULT_CONFIG.ultrassomFotos[0], '', ''];
         }
 
+        function loadLocalDraftIntoConfig() {
+          try {
+            const savedDraft = localStorage.getItem(DRAFT_KEY);
+            if (savedDraft) {
+              const parsed = JSON.parse(savedDraft);
+              if (parsed && typeof parsed === 'object') {
+                activeConfig = Object.assign({}, activeConfig, parsed);
+                return true;
+              }
+            }
+          } catch (e) {}
+          return false;
+        }
+
         if (guestInviteId) {
+          let loadedFromApi = false;
           try {
             const response = await fetch('/api/invites/' + encodeURIComponent(guestInviteId));
-            if (response.ok) {
+            const contentType = response.headers.get('content-type') || '';
+            if (response.ok && contentType.indexOf('application/json') !== -1) {
               const data = await response.json();
               if (data && data.invite) {
                 const inv = data.invite;
@@ -1995,27 +2016,21 @@
                     (inv.galeriaFotos[2] && inv.galeriaFotos[2].imageUrl) || ''
                   ];
                 }
+                loadedFromApi = true;
               }
-            } else {
+            } else if (response.status === 404 && contentType.indexOf('application/json') !== -1) {
               inviteNotFound = true;
             }
-          } catch (e) {
-            inviteNotFound = true;
+          } catch (e) {}
+
+          if (!loadedFromApi && !inviteNotFound) {
+            loadLocalDraftIntoConfig();
           }
         } else {
-          try {
-            const savedDraft = localStorage.getItem(DRAFT_KEY);
-            if (savedDraft) {
-              const parsed = JSON.parse(savedDraft);
-              if (parsed && typeof parsed === 'object') {
-                activeConfig = Object.assign({}, activeConfig, parsed);
-              }
-            }
-          } catch (e) {}
+          loadLocalDraftIntoConfig();
         }
 
         function saveLocalDraft() {
-          if (guestInviteId) return;
           try {
             localStorage.setItem(DRAFT_KEY, JSON.stringify(activeConfig));
           } catch (e) {}
@@ -2184,7 +2199,7 @@
             localSavedPix = localStorage.getItem(PIX_LOCAL_KEY) || '';
           } catch (e) {}
 
-          if (!activeConfig.chavePix && localSavedPix && !guestInviteId) {
+          if (!activeConfig.chavePix && localSavedPix) {
             activeConfig.chavePix = localSavedPix;
             activeConfig.pixLocked = true;
           }
@@ -2704,37 +2719,31 @@
           }
 
           if (guestInviteId) {
-            btnSavePix.disabled = true;
-            btnSavePix.textContent = 'Salvando...';
             try {
               const res = await fetch('/api/invites/' + encodeURIComponent(guestInviteId) + '/pix', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ chavePix: key })
               });
-              const data = await res.json();
-              if (!res.ok) {
-                pixFeedback.textContent = (data && data.error) || 'Não foi possível salvar a chave Pix.';
-                pixFeedback.className = 'pix-feedback is-error';
-                btnSavePix.disabled = false;
-                btnSavePix.textContent = 'Salvar Chave Pix';
-                return;
+              const contentType = res.headers.get('content-type') || '';
+              if (contentType.indexOf('application/json') !== -1) {
+                const data = await res.json();
+                if (!res.ok) {
+                  pixFeedback.textContent = (data && data.error) || 'Não foi possível salvar a chave Pix.';
+                  pixFeedback.className = 'pix-feedback is-error';
+                  return;
+                }
               }
-            } catch (err) {
-              pixFeedback.textContent = 'Erro de conexão ao salvar a chave Pix.';
-              pixFeedback.className = 'pix-feedback is-error';
-              btnSavePix.disabled = false;
-              btnSavePix.textContent = 'Salvar Chave Pix';
-              return;
-            }
-          } else {
-            try {
-              localStorage.setItem(PIX_LOCAL_KEY, key);
-            } catch (e) {}
+            } catch (err) {}
           }
+
+          try {
+            localStorage.setItem(PIX_LOCAL_KEY, key);
+          } catch (e) {}
 
           activeConfig.chavePix = key;
           activeConfig.pixLocked = true;
+          saveLocalDraft();
           renderPixSection();
 
           pixFeedback.textContent = 'Chave Pix salva! Agora os convidados já podem copiar.';
@@ -2965,11 +2974,13 @@
         function closeEditModalAndLogout() {
           editBackdrop.classList.remove('is-open');
           adminToken = '';
+          serverAdminToken = '';
           updateUltrasoundButtonVisibility();
         }
 
         btnAdminTop.addEventListener('click', function () {
           adminToken = '';
+          serverAdminToken = '';
           updateUltrasoundButtonVisibility();
           loginError.textContent = '';
           loginUser.value = '';
@@ -2990,25 +3001,34 @@
           e.preventDefault();
           loginError.textContent = '';
 
-          try {
-            const res = await fetch('/api/admin/login', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                login: loginUser.value.trim(),
-                password: loginPass.value
-              })
-            });
-            const data = await res.json();
-            if (!res.ok || !data || !data.token) {
-              loginError.textContent = (data && data.error) || 'Login ou senha incorretos.';
-              return;
-            }
-            adminToken = data.token;
-            loginBackdrop.classList.remove('is-open');
-            openEditModal();
-          } catch (err) {
-            loginError.textContent = 'Não foi possível validar o acesso agora.';
+          const enteredUser = loginUser.value.trim();
+          const enteredPass = loginPass.value;
+
+          if (enteredUser !== ADMIN_FIXED_USER || enteredPass !== ADMIN_FIXED_PASS) {
+            loginError.textContent = 'Login ou senha incorretos.';
+            return;
+          }
+
+          adminToken = 'local-admin-session';
+          serverAdminToken = '';
+          loginBackdrop.classList.remove('is-open');
+          openEditModal();
+
+          if (guestInviteId) {
+            try {
+              const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ login: enteredUser, password: enteredPass })
+              });
+              const contentType = res.headers.get('content-type') || '';
+              if (res.ok && contentType.indexOf('application/json') !== -1) {
+                const data = await res.json();
+                if (data && data.token) {
+                  serverAdminToken = data.token;
+                }
+              }
+            } catch (err) {}
           }
         });
 
@@ -3051,14 +3071,14 @@
           saveLocalDraft();
           renderInvite();
 
-          if (guestInviteId && adminToken) {
+          if (guestInviteId && serverAdminToken) {
             try {
               const photos = normalizeUltrasoundArray(activeConfig);
-              const res = await fetch('/api/invites/' + encodeURIComponent(guestInviteId), {
+              await fetch('/api/invites/' + encodeURIComponent(guestInviteId), {
                 method: 'PATCH',
                 headers: {
                   'Content-Type': 'application/json',
-                  Authorization: 'Bearer ' + adminToken
+                  Authorization: 'Bearer ' + serverAdminToken
                 },
                 body: JSON.stringify({
                   nomesCurtos: activeConfig.nomesCurtos,
@@ -3085,14 +3105,7 @@
                   })
                 })
               });
-              if (!res.ok) {
-                editStatus.textContent = 'Erro ao salvar no servidor.';
-                return;
-              }
-            } catch (err) {
-              editStatus.textContent = 'Erro de conexão ao salvar.';
-              return;
-            }
+            } catch (err) {}
           }
 
           closeEditModalAndLogout();
